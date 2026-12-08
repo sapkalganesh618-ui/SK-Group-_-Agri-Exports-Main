@@ -6,6 +6,8 @@
   const header = document.querySelector('.skh');
   if (!header) return;
 
+  // The outer wrapper (if present) is what sticks, hides and takes up space
+  const bar = header.closest('.skh-wrap') || header;
   const root = document.documentElement;
   const toggle = header.querySelector('.skh-toggle');
   const menu = header.querySelector('.skh-menu');
@@ -16,10 +18,10 @@
   function menuOpen() { return menu && menu.classList.contains('is-open'); }
 
   function setHidden(hidden) {
-    if (hidden === header.classList.contains('is-hidden')) return;
-    header.classList.toggle('is-hidden', hidden);
+    if (hidden === bar.classList.contains('is-hidden')) return;
+    bar.classList.toggle('is-hidden', hidden);
     // Lets other sticky bars (e.g. the products category bar) move up when the header hides
-    root.style.setProperty('--skh-offset', hidden ? '0px' : header.offsetHeight + 'px');
+    root.style.setProperty('--skh-offset', hidden ? '0px' : bar.offsetHeight + 'px');
   }
 
   function onScroll() {
@@ -44,7 +46,7 @@
   window.SKHeader = {
     show: () => setHidden(false),
     hide: () => setHidden(true),
-    height: () => header.offsetHeight
+    height: () => bar.offsetHeight
   };
 
   // ---- Mobile menu ----
@@ -58,7 +60,11 @@
   if (toggle) toggle.addEventListener('click', () => setMenu(!menuOpen()));
   if (menu) menu.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
-  window.addEventListener('resize', () => { if (window.innerWidth >= 1100) setMenu(false); });
+  window.addEventListener('resize', () => {
+    if (window.innerWidth >= 1100) setMenu(false);
+    // The wrapper's padding changes with screen size, so keep the offset in step
+    if (!bar.classList.contains('is-hidden')) root.style.setProperty('--skh-offset', bar.offsetHeight + 'px');
+  });
 
   // ---- Active link while scrolling (only for links to sections on this page) ----
   const links = [...header.querySelectorAll('a[data-section]')];

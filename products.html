@@ -74,7 +74,27 @@
 <!-- Loading screen: must stay the first thing in <body> -->
 <script src="js/loader.js"></script>
 
+<!-- ================= TOP BAR ================= -->
+<div class="top-bar">
+  <div class="top-bar-inner">
+    <div class="top-bar-links">
+      <span class="export-badge"><span class="live-dot"></span> Indian Agro Products Exporter</span>
+    </div>
+    <div class="top-bar-contacts">
+      <a class="top-bar-link" href="tel:+919876543210">
+        <i data-lucide="phone"></i>
+        <span>+44 7570294306 / + 919527897131</span>
+      </a>
+      <a class="top-bar-link" href="mailto:info@skgrouplimited.com">
+        <i data-lucide="mail"></i>
+        <span>info@skgrouplimited.com</span>
+      </a>
+    </div>
+  </div>
+</div>
+
 <!-- Same header as index.html — styles in css/header.css, behaviour in js/header.js -->
+<div class="skh-wrap">
 <header class="skh">
   <div class="skh-inner">
     <a class="skh-logo" href="index.html" aria-label="SK Group home">
@@ -112,6 +132,7 @@
     </div>
   </div>
 </header>
+</div>
 
 <main>
 <!-- Page hero -->
@@ -397,7 +418,7 @@
       const targetY = target.getBoundingClientRect().top + window.scrollY;
       // The header hides while scrolling down, so only leave room for it when scrolling up
       const goingDown = targetY - barH - 16 > window.scrollY;
-      const headerH = goingDown ? 0 : document.querySelector('.skh').offsetHeight;
+      const headerH = goingDown ? 0 : (window.SKHeader ? window.SKHeader.height() : document.querySelector('.skh').offsetHeight);
       if (window.SKHeader) goingDown ? window.SKHeader.hide() : window.SKHeader.show();
       window.scrollTo({ top: targetY - barH - headerH - 16, behavior: scroll === 'instant' ? 'instant' : 'smooth' });
     }
