@@ -15,14 +15,14 @@
   --shadow-color: rgba(8, 36, 46, 0.06);
   /* Space around the header card (outer wrapper); grows with the screen */
   --skh-wrap-y: 0.625rem;
-  --skh-wrap-x: 1rem;          /* same side padding as the top bar */
+  --skh-wrap-x: 32px;          /* same side padding as the top bar */
 }
 
 /* Outer wrapper: holds the header card and gives it breathing room.
    It is the sticky element, so the whole thing hides/shows together. */
 .skh-wrap {
   display: inline-flex;
-  padding: var(--skh-wrap-y) var(--skh-wrap-x);
+  padding: var(--skh-wrap-y) 32px;
   flex-direction: column;
   align-items: flex-start;
   gap: 0.625rem;
@@ -223,6 +223,27 @@ section[id], .cat-section { scroll-margin-top: calc(var(--skh-height) + 2 * var(
   .skh-wrap,.skh-link::after, .skh-menu { transition: none; }
 }
 
+
+/* =========================================================
+   HOME PAGE: top bar + header sit on top of the hero
+   (absolute, so they take no space and the hero starts at the top)
+   ========================================================= */
+.site-head {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 60;
+}
+.site-head .skh-wrap { position: relative; display: flex; }
+/* Push the hero content below the top bar + header (~30px + header) */
+.site-head ~ .hero { padding-top: calc(30px + var(--skh-height) + 2 * var(--skh-wrap-y) + 32px); }
+@media (min-width: 640px) {
+  .site-head ~ .hero { padding-top: calc(30px + var(--skh-height) + 2 * var(--skh-wrap-y) + 56px); }
+}
+@media (min-width: 768px) {
+  .site-head ~ .hero { padding-top: calc(30px + var(--skh-height) + 2 * var(--skh-wrap-y) + 80px); }
+}
 
 /* =========================================================
    TOP BAR (thin dark strip at the very top)
