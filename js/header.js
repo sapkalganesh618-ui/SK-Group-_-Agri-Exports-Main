@@ -24,8 +24,12 @@
     root.style.setProperty('--skh-offset', hidden ? '0px' : bar.offsetHeight + 'px');
   }
 
+  // Home page: fixed header sits under the top bar, then slides up to the very top
+  const topBar = bar.closest('.site-head') ? document.querySelector('.site-head .top-bar') : null;
+
   function onScroll() {
     const y = window.scrollY;
+    if (topBar) bar.style.top = Math.max(0, topBar.offsetHeight - y) + 'px';
     header.classList.toggle('is-scrolled', y > 8);
     if (Math.abs(y - lastY) >= DELTA) {
       if (y > lastY && y > HIDE_AFTER && !menuOpen()) setHidden(true);   // scrolling down
@@ -62,6 +66,7 @@
   document.addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
   window.addEventListener('resize', () => {
     if (window.innerWidth >= 1100) setMenu(false);
+    onScroll(); // top bar height can change with screen size
     // The wrapper's padding changes with screen size, so keep the offset in step
     if (!bar.classList.contains('is-hidden')) root.style.setProperty('--skh-offset', bar.offsetHeight + 'px');
   });

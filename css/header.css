@@ -235,7 +235,16 @@ section[id], .cat-section { scroll-margin-top: calc(var(--skh-height) + 2 * var(
   right: 0;
   z-index: 60;
 }
-.site-head .skh-wrap { position: relative; display: flex; }
+/* Header is fixed: starts just under the top bar, then sticks to the top
+   (js/header.js moves it up as the top bar scrolls away). Still hides on
+   scroll down and comes back on scroll up. */
+.site-head .skh-wrap {
+  position: fixed;
+  top: 30px;
+  left: 0;
+  right: 0;
+  display: flex;
+}
 /* Push the hero content below the top bar + header (~30px + header) */
 .site-head ~ .hero { padding-top: calc(30px + var(--skh-height) + 2 * var(--skh-wrap-y) + 32px); }
 @media (min-width: 640px) {
