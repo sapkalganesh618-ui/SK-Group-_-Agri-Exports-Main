@@ -6,8 +6,8 @@
      · Products: list, add, edit, publish/unpublish, delete, photo upload
      · Categories counts, Media library (photo storage), Enquiries, Quotes,
        Activity log, Dashboard enquiry/quote figures, Settings
-   Traffic, Regions and the visitor figures stay sample data: they come from
-   Google Analytics, which has no browser API for this (see docs/LAUNCH.md).
+     · Dashboard, Traffic and Regions visitor figures from the page_views
+       table (supabase/analytics.sql), recorded by assets/js/data.js
    ========================================================= */
 (function () {
   const A = window.SKAdmin;
@@ -422,7 +422,9 @@
       setStat(0, today.length, "Forms and admin changes");
       setStat(1, today.filter((a) => /Enquiry|Quote/.test(a.event)).length, "Enquiries and quote requests today");
       setStat(2, today.filter((a) => /Product|Draft/.test(a.event)).length, "Product changes today");
-      setStat(3, "—", "Comes from Google Analytics");
+      const v = await sb.rpc("admin_analytics", { days: 1 });
+      setStat(3, v.error ? "—" : num(v.data.visitors), v.error ? "Run supabase/analytics.sql to count visitors" : "Website visitors in the last 24 hours");
+      if (statCards()[3]) $(".a-stat__label", statCards()[3]).textContent = "Visitors (24 h)";
       const types = [...new Set(data.map((a) => a.event))];
       const sel = $('[data-filter-type="activity"]');
       if (sel) sel.innerHTML = '<option value="">All events</option>' + types.map((t) => `<option>${esc(t)}</option>`).join("");
@@ -431,13 +433,13 @@
     A.applyFilters("activity");
   }
 
-  async function dashboardPage() {
+  async function dashboardPage(days = 30) {
     if (page !== "index.html") return;
     const stats = $(".a-stats");
     const recent = $('[aria-labelledby="recent-activity"]');
     [stats, recent].forEach((r) => setLoading(r, true));
     try {
-      const from = since(30);
+      const from = since(days);
       const [enq, quo, act] = await Promise.all([
         sb.from("enquiries").select("id", { count: "exact", head: true }).gte("created_at", from),
         sb.from("quotes").select("id", { count: "exact", head: true }).gte("created_at", from),
@@ -454,6 +456,167 @@
     } catch (err) { fail(err, "Could not load the dashboard"); }
     [stats, recent].forEach((r) => setLoading(r, false));
   }
+
+  /* ---------- Visitor figures: Dashboard (A5), Traffic, Regions ----------
+     From the page_views table (supabase/analytics.sql) through admin_analytics(). */
+  const REGION_OF = {};
+  [["United Kingdom & Europe", "GB IE FR DE ES IT NL BE PT CH AT SE NO DK FI PL CZ HU RO BG GR TR UA RU RS HR LV LT EE LU SK SI MT CY IS"],
+   ["Middle East & GCC", "AE SA QA BH KW OM IQ IR JO LB SY IL YE PS"],
+   ["South Asia", "IN PK BD LK NP BT AF MV"],
+   ["South-East & East Asia", "SG MY ID TH VN PH MM KH LA BN HK MO CN TW KR JP MN"],
+   ["Africa", "EG MA DZ TN LY SD NG GH CI SN KE UG TZ ET SO DJ RW ZA MZ ZW ZM AO CD CM NA BW MU MG"],
+   ["Americas", "US CA MX BR AR CL PE CO VE EC UY PY BO PA CR GT CU DO JM TT"],
+   ["Oceania", "AU NZ FJ"]].forEach(([name, codes]) => codes.split(" ").forEach((c) => (REGION_OF[c] = name)));
+  const regionOf = (c) => REGION_OF[c] || "Other regions";
+  let names = null;
+  const countryName = (c) => {
+    if (!c) return "Unknown";
+    try { names = names || new Intl.DisplayNames(["en"], { type: "region" }); return names.of(c); } catch (e) { return c; }
+  };
+  const num = (n) => Number(n || 0).toLocaleString("en-GB");
+  const pct = (part, whole) => (whole ? Math.round((100 * part) / whole) : 0);
+  const secs = (s) => { s = Math.round(s || 0); return s < 60 ? `${s}s` : `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, "0")}s`; };
+  function delta(cur, prev, days, unit = "%") {
+    if (!prev) return cur ? `No data for the ${days} days before` : `No visits in the last ${days} days yet`;
+    if (unit === "pts") { const d = cur - prev; return `${d > 0 ? "+" : d < 0 ? "−" : "±"}${Math.abs(d)} pts vs previous ${days} days`; }
+    const d = ((cur - prev) / prev) * 100;
+    return `${d >= 0 ? "+" : "−"}${Math.abs(d).toFixed(1)}% vs previous ${days} days`;
+  }
+  function source(host) {
+    if (!host) return "Direct";
+    if (/(^|\.)google\./.test(host)) return "Google search";
+    if (/bing\.|yahoo\.|duckduckgo\.|yandex\.|baidu\.|ecosia\./.test(host)) return "Other search engines";
+    if (/linkedin\.|lnkd\.in/.test(host)) return "LinkedIn";
+    if (/whatsapp|wa\.me/.test(host)) return "WhatsApp";
+    if (/facebook\.|fb\.|instagram\.|t\.co$|twitter\.|x\.com|youtube\./.test(host)) return "Social media";
+    return "Other websites";
+  }
+  /** Fill an .a-bars list with [label, value, display] rows, widths relative to the largest. */
+  function bars(list, rows, empty = "No visits yet") {
+    if (!list) return;
+    if (!rows.length) {
+      list.innerHTML = `<li class="a-bar"><span class="a-bar__top"><span class="a-bar__label">${esc(empty)}</span><span class="a-bar__value">0</span></span><span class="a-bar__track"><span class="a-bar__fill" style="width:0%"></span></span></li>`;
+      return;
+    }
+    const max = Math.max(...rows.map((r) => r[1]), 1);
+    list.innerHTML = rows.map(([label, value, shown]) => `<li class="a-bar"><span class="a-bar__top"><span class="a-bar__label">${esc(label)}</span><span class="a-bar__value">${esc(shown ?? num(value))}</span></span><span class="a-bar__track"><span class="a-bar__fill" style="width:${Math.max(2, Math.round((100 * value) / max))}%"></span></span></li>`).join("");
+  }
+  const group = (rows, keyFn, valFn) => {
+    const m = new Map();
+    rows.forEach((r) => m.set(keyFn(r), (m.get(keyFn(r)) || 0) + valFn(r)));
+    return [...m.entries()].sort((a, b) => b[1] - a[1]);
+  };
+  /** Top 4 plus "Other regions", as percentages. */
+  function regionRows(countries, valFn, asPct = true) {
+    const all = group(countries, (c) => regionOf(c.country), valFn);
+    const total = all.reduce((s, r) => s + r[1], 0);
+    let top = all.filter((r) => r[0] !== "Other regions").slice(0, 4);
+    const rest = total - top.reduce((s, r) => s + r[1], 0);
+    if (rest > 0) top.push(["Other regions", rest]);
+    return top.map(([k, v]) => [k, v, asPct ? `${pct(v, total)}%` : num(v)]);
+  }
+  function chart(card, daily, days) {
+    const svg = card && $("svg", card);
+    if (!svg) return;
+    const W = 680, H = 220, n = daily.length;
+    const max = Math.max(...daily.map((d) => d.views), 4) * 1.1;
+    const x = (i) => (n < 2 ? W / 2 : (i * W) / (n - 1)).toFixed(1);
+    const y = (v) => (H - (v / max) * H).toFixed(1);
+    const line = (key) => daily.map((d, i) => `${i ? "L" : "M"}${x(i)} ${y(d[key])}`).join(" ");
+    const grid = [0, 55, 110, 165, 220].map((g) => `<line x1="0" x2="680" y1="${g}" y2="${g}" stroke="#f5f5f4" vector-effect="non-scaling-stroke"/>`).join("");
+    svg.innerHTML = `${grid}
+      <path d="${line("visitors")} L${W} ${H} L0 ${H} Z" fill="#ecfdf5"/>
+      <path d="${line("views")}" fill="none" stroke="#78716c" stroke-width="1.5" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>
+      <path d="${line("visitors")}" fill="none" stroke="#133e26" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
+    const tv = daily.reduce((s, d) => s + d.visitors, 0), tp = daily.reduce((s, d) => s + d.views, 0);
+    svg.setAttribute("aria-label", `Visitors and page views per day over the last ${days} days: ${num(tv)} visitor-days and ${num(tp)} page views in total.`);
+    const axis = $(".a-chart__axis", card);
+    if (axis && n) {
+      const picks = [0, 0.25, 0.5, 0.75, 1].map((f) => daily[Math.round(f * (n - 1))]);
+      axis.innerHTML = picks.map((d) => `<span>${new Date(d.day + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</span>`).join("");
+    }
+    const sub = $(".a-card__sub", card);
+    if (sub) sub.textContent = sub.textContent.replace(/last \d+ days/, `last ${days} days`);
+  }
+  const pageLabel = (p) => (p.path === "/" ? "Home" : p.title || p.path);
+
+  async function analyticsPage(days = 30) {
+    if (!["index.html", "traffic.html", "regions.html"].includes(page)) return;
+    const cards = $$("[data-loadable]").filter((c) => !c.querySelector('#recent-activity'));
+    cards.forEach((c) => setLoading(c, true));
+    try {
+      const { data: a, error } = await sb.rpc("admin_analytics", { days });
+      if (error) {
+        if (/admin_analytics|page_views|function/i.test(error.message || "")) {
+          $(".admin-sample") && ($(".admin-sample").title = "Run supabase/analytics.sql in Supabase to see real visitor figures.");
+          toast("Visitor figures not set up", "Run supabase/analytics.sql in the Supabase SQL Editor. Until then these figures are sample data.");
+          return;
+        }
+        throw error;
+      }
+      $(".admin-sample")?.remove();
+      $$(".admin-title-row__desc").forEach((p) => (p.textContent = p.textContent.replace(/last \d+ days/, `last ${days} days`)));
+      const sum = (rows, k) => rows.reduce((s, r) => s + Number(r[k] || 0), 0);
+      const chartCard = $(".a-chart");
+
+      if (page === "index.html") {
+        setStat(0, num(a.visitors), delta(a.visitors, a.prev_visitors, days));
+        setStat(1, num(a.views), a.sessions ? `${(a.views / a.sessions).toFixed(1)} pages per visit` : "No visits yet");
+        chart(chartCard, a.daily, days);
+        bars($('[aria-labelledby="top-regions"] .a-bars'), regionRows(a.countries, (c) => c.visitors));
+        bars($('[aria-labelledby="top-pages"] .a-bars'), a.pages.slice(0, 5).map((p) => [pageLabel(p), p.views]));
+      }
+
+      if (page === "traffic.html") {
+        setStat(0, num(a.visitors), delta(a.visitors, a.prev_visitors, days));
+        setStat(1, num(a.sessions), a.visitors ? `${(a.sessions / a.visitors).toFixed(1)} visits per visitor` : "No visits yet");
+        setStat(2, secs(a.avg_secs), a.prev_sessions ? `${a.avg_secs >= a.prev_avg_secs ? "+" : "−"}${secs(Math.abs(a.avg_secs - a.prev_avg_secs))} vs previous ${days} days` : "Time between first and last page of a visit");
+        setStat(3, `${a.bounce}%`, a.prev_sessions ? delta(a.bounce, a.prev_bounce, days, "pts") : "Visits that saw one page only");
+        $(".a-stat__label", statCards()[1]).textContent = "Visits";
+        $(".a-stat__label", statCards()[2]).textContent = "Avg. visit length";
+        chart(chartCard, a.daily, days);
+        const src = group(a.referrers, (r) => source(r.referrer), (r) => r.sessions);
+        const srcTotal = sum(src.map(([, v]) => ({ v })), "v");
+        bars($('[aria-labelledby="traffic-sources"] .a-bars'), src.map(([k, v]) => [k, v, `${pct(v, srcTotal)}%`]));
+        const devTotal = sum(a.devices, "visitors");
+        const DEV = { desktop: "Desktop", mobile: "Mobile", tablet: "Tablet" };
+        bars($('[aria-labelledby="devices"] .a-bars'), a.devices.sort((p, q) => q.visitors - p.visitors).map((d) => [DEV[d.device] || d.device, d.visitors, `${pct(d.visitors, devTotal)}%`]));
+        const table = $("#top-pages");
+        if (table) {
+          $("thead th[data-col='3']", table).textContent = "Share";
+          $("tbody", table).innerHTML = a.pages.map((p) => `<tr><td data-col="0"><span>${esc(pageLabel(p))}</span></td><td class="is-mono" data-col="1"><span>${esc(p.path)}</span></td><td class="is-num" data-col="2"><span>${num(p.views)}</span></td><td class="is-num is-muted" data-col="3"><span>${pct(p.views, a.views)}%</span></td></tr>`).join("");
+          $("[data-empty]", table.parentElement).textContent = "No visits yet. Page views appear here once people open the website.";
+          A.refreshTable(table);
+        }
+      }
+
+      if (page === "regions.html") {
+        const enqBy = Object.fromEntries(a.enquiries.map((e) => [e.country || "", e.count]));
+        const regs = regionRows(a.countries, (c) => c.visitors);
+        const totalEnq = sum(a.enquiries, "count");
+        const abroad = sum(a.enquiries.filter((e) => e.country && e.country !== "IN"), "count");
+        const known = sum(a.enquiries.filter((e) => e.country), "count");
+        setStat(0, num(a.countries.length), `Visited in the last ${days} days`);
+        setStat(1, regs.length ? regs[0][0].replace("United Kingdom", "UK") : "—", regs.length ? `${regs[0][2]} of visitors` : "No visits yet");
+        setStat(2, num(a.new_countries), `First visits in the last ${days} days`);
+        setStat(3, known ? `${pct(abroad, known)}%` : "—", known ? "Enquiries and quotes from outside India" : totalEnq ? "Country not recorded for these" : "No enquiries yet");
+        bars($('[aria-labelledby="visitors-by-region"] .a-bars'), regs);
+        bars($('[aria-labelledby="enquiries-by-region"] .a-bars'),
+          regionRows(a.enquiries.filter((e) => e.country), (e) => e.count, false), "No enquiries yet");
+        const table = $("#top-countries");
+        if (table) {
+          const codes = new Set([...a.countries.map((c) => c.country), ...Object.keys(enqBy).filter(Boolean)]);
+          const rows = [...codes].map((c) => ({ c, v: (a.countries.find((x) => x.country === c) || {}).visitors || 0, e: enqBy[c] || 0 })).sort((p, q) => q.v - p.v || q.e - p.e);
+          $("tbody", table).innerHTML = rows.map((r) => `<tr><td data-col="0"><span>${esc(countryName(r.c))}</span></td><td class="is-muted" data-col="1"><span>${esc(regionOf(r.c))}</span></td><td class="is-num" data-col="2"><span>${num(r.v)}</span></td><td class="is-num" data-col="3"><span>${num(r.e)}</span></td></tr>`).join("");
+          $("[data-empty]", table.parentElement).textContent = "No visits yet. Countries appear here once people open the website.";
+          A.refreshTable(table);
+        }
+      }
+    } catch (err) { fail(err, "Could not load visitor figures"); }
+    finally { cards.forEach((c) => setLoading(c, false)); }
+  }
+
+  A.hooks.range = (days) => Promise.all([analyticsPage(days), dashboardPage(days)]);
 
   /* ---------- Media library (A10) ---------- */
   async function mediaPage() {
@@ -525,8 +688,7 @@
     try {
       if (page === "login.html") return loginPage();
       if (!(await guard())) return;
-      $(".admin-sample") && page === "index.html" && ($(".admin-sample").title = "Visitor figures and the traffic chart are sample data until Google Analytics is connected.");
-      await Promise.all([productsPage(), productForm(), categoriesPage(), salesPage("enquiries"), salesPage("quotes"), activityPage(), dashboardPage(), mediaPage()]);
+      await Promise.all([productsPage(), productForm(), categoriesPage(), salesPage("enquiries"), salesPage("quotes"), activityPage(), dashboardPage(), analyticsPage(), mediaPage()]);
     } catch (err) { fail(err, "Could not connect to the database"); }
   });
 })();

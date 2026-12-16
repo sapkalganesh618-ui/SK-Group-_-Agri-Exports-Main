@@ -67,7 +67,10 @@ function initShell() {
     if (LIVE && hooks.logout) { e.preventDefault(); hooks.logout(); }
   }));
   $$("[data-toast-msg]").forEach((b) => b.addEventListener("click", () => toast("Not available yet", b.dataset.toastMsg)));
-  $$("[data-range]").forEach((s) => s.addEventListener("change", () => toast("Sample data", "Connect analytics to see figures for other date ranges.")));
+  $$("[data-range]").forEach((s) => s.addEventListener("change", () => {
+    if (LIVE && hooks.range) return hooks.range(parseInt((s.value.match(/\d+/) || ["30"])[0], 10));
+    toast("Sample data", "Connect the database to see figures for other date ranges.");
+  }));
 }
 
 /* ---------- Admin/Switch ---------- */
