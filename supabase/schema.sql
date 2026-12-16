@@ -177,3 +177,15 @@ create policy "admins delete product photos" on storage.objects for delete using
 -- 1. Supabase → Authentication → Users → Add user (email + password, tick "Auto confirm").
 -- 2. Put that same email here and run this line:
 -- insert into public.admins (email) values ('contact@skgrouplimited.com') on conflict do nothing;
+
+-- ---------------------------------------------------------------------------
+-- API access. Needed when "Grant API access to new tables automatically" was
+-- off at project creation. Row-level security above still decides what each
+-- role may actually see or change; these grants only open the door to try.
+-- ---------------------------------------------------------------------------
+grant usage on schema public to anon, authenticated;
+grant select on public.categories, public.products, public.settings to anon, authenticated;
+grant insert on public.enquiries, public.quotes to anon, authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant usage, select on all sequences in schema public to anon, authenticated;
+grant execute on function public.is_admin() to anon, authenticated;
