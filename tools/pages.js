@@ -483,7 +483,11 @@ const contact = {
     <!-- Web/Section/Contact -->
     <section class="section" aria-labelledby="form-title">
 ${geo}      <div class="container form-split">
-        <form class="form-card reveal" data-form novalidate>
+        <form class="form-card reveal" action="https://api.web3forms.com/submit" method="POST" data-form novalidate>
+          <input type="hidden" name="access_key" value="7b232f08-4607-424b-9c2d-df01524f47df">
+          <input type="hidden" name="subject" value="New enquiry from the SK Group website">
+          <input type="hidden" name="from_name" value="SK Group website">
+          <input type="hidden" name="redirect" value="https://www.skgrouplimited.com/thank-you.html">
           <h2 class="t-display-md" id="form-title">Send an enquiry</h2>
           <div class="form-row">
 ${field({ id: "name", label: "Full name", required: true, placeholder: "Your name", autocomplete: "name" })}
@@ -523,7 +527,11 @@ const quote = {
     <!-- Web/Section/Quote -->
     <section class="section" aria-labelledby="quote-form-title">
 ${geo}      <div class="container form-split">
-        <form class="form-card reveal" data-form novalidate aria-labelledby="quote-form-title">
+        <form class="form-card reveal" action="https://api.web3forms.com/submit" method="POST" data-form novalidate aria-labelledby="quote-form-title">
+          <input type="hidden" name="access_key" value="7b232f08-4607-424b-9c2d-df01524f47df">
+          <input type="hidden" name="subject" value="New quote request from the SK Group website">
+          <input type="hidden" name="from_name" value="SK Group website">
+          <input type="hidden" name="redirect" value="https://www.skgrouplimited.com/thank-you.html">
           <h2 class="sr-only" id="quote-form-title">Quote request</h2>
           <p class="t-label form-card__step">01 · What you need</p>
           <div class="form-row">

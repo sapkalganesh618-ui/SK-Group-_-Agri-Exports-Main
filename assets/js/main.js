@@ -245,8 +245,9 @@ function initDropdown() {
 }
 
 // Contact + Request a Quote forms.
-// Set data-endpoint on the <form> to the form service URL (e.g. Formspree, Basin, your own API).
-// Until then, a valid submission goes straight to the Thank You page and nothing is sent.
+// Each enquiry is emailed through Web3Forms (action + hidden access_key on the <form>)
+// and, when Supabase is configured, also saved for the admin dashboard.
+// data-endpoint on the <form> overrides the form service URL.
 function initForms() {
   const params = new URLSearchParams(location.search);
   const product = params.get("product");
@@ -286,7 +287,8 @@ function initForms() {
       if (form.querySelector('[name="company_website"]')?.value) return; // honeypot
 
       const button = form.querySelector('[type="submit"]');
-      const endpoint = form.dataset.endpoint;
+      // Web3Forms: the form carries action="https://api.web3forms.com/submit" and a hidden access_key
+      const endpoint = form.dataset.endpoint || (form.querySelector('[name="access_key"]') ? form.getAttribute("action") : "");
       const next = form.dataset.next || "thank-you.html";
       const D = window.SKData;
       if (!endpoint && !(D && D.enabled)) { location.href = next; return; }
@@ -295,17 +297,37 @@ function initForms() {
       if (status) status.textContent = "";
       try {
         const val = (n) => (form.querySelector(`[name="${n}"]`)?.value || "").trim() || null;
+        // Quote form has a destination port; the contact form does not
+        const isQuote = Boolean(form.querySelector('[name="port"]'));
+        const tasks = [];
+
+        // 1. Email the enquiry via Web3Forms (or another form service)
+        if (endpoint) {
+          const data = new FormData(form);
+          data.delete("company_website"); // honeypot, already checked above
+          data.delete("redirect");        // only for no-JS submits; here we redirect ourselves
+          data.set("page", location.pathname);
+          tasks.push(
+            fetch(endpoint, { method: "POST", body: data, headers: { Accept: "application/json" } })
+              .then((res) => res.json().catch(() => ({})).then((json) => {
+                if (!res.ok || json.success === false) throw new Error(json.message || res.status);
+              }))
+          );
+        }
+
+        // 2. Save it to the database for the admin dashboard
         if (D && D.enabled) {
-          // Quote form has a destination port; the contact form does not
-          const isQuote = Boolean(form.querySelector('[name="port"]'));
           const row = { name: val("name"), email: val("email"), product: val("product"), message: val("message") };
           if (isQuote) row.port = val("port"); else row.page = location.pathname;
-          await D.submit(isQuote ? "quotes" : "enquiries", row);
-          window.SKTrack && window.SKTrack("generate_lead", { form: isQuote ? "quote" : "contact", product: row.product || "" });
-        } else {
-          const res = await fetch(endpoint, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } });
-          if (!res.ok) throw new Error(res.status);
+          tasks.push(D.submit(isQuote ? "quotes" : "enquiries", row).then((ok) => { if (!ok) throw new Error("Database unavailable"); }));
         }
+
+        // Succeed if at least one channel received the enquiry, so a lead is never lost
+        const results = await Promise.allSettled(tasks);
+        results.filter((r) => r.status === "rejected").forEach((r) => console.warn("[SK form]", r.reason));
+        if (!results.some((r) => r.status === "fulfilled")) throw new Error("No channel accepted the enquiry");
+
+        window.SKTrack && window.SKTrack("generate_lead", { form: isQuote ? "quote" : "contact", product: val("product") || "" });
         location.href = next;
       } catch {
         if (status) status.textContent = "Sorry, that didn't send. Please email contact@skgrouplimited.com or try again.";

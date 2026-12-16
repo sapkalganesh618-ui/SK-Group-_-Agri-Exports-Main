@@ -113,7 +113,11 @@
       <span class="geo geo--ring geo-tr" aria-hidden="true"></span>
       <span class="geo geo--dot geo-tr" aria-hidden="true"></span>
       <div class="container form-split">
-        <form class="form-card reveal" data-form novalidate aria-labelledby="quote-form-title">
+        <form class="form-card reveal" action="https://api.web3forms.com/submit" method="POST" data-form novalidate aria-labelledby="quote-form-title">
+          <input type="hidden" name="access_key" value="7b232f08-4607-424b-9c2d-df01524f47df">
+          <input type="hidden" name="subject" value="New quote request from the SK Group website">
+          <input type="hidden" name="from_name" value="SK Group website">
+          <input type="hidden" name="redirect" value="https://www.skgrouplimited.com/thank-you.html">
           <h2 class="sr-only" id="quote-form-title">Quote request</h2>
           <p class="t-label form-card__step">01 · What you need</p>
           <div class="form-row">
