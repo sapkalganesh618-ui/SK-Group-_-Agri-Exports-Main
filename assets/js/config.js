@@ -8,11 +8,11 @@
    ========================================================= */
 window.SK_CONFIG = {
   // Supabase → Project Settings → API
-  supabaseUrl: "",       // e.g. "https://abcdefghijkl.supabase.co"
-  supabaseAnonKey: "",   // the "anon public" key (safe in the browser; the database rules protect the data)
+    supabaseUrl: "https://fxhltqkjevfzfpfxxxlb.supabase.co",
+  supabaseAnonKey: "sb_publishable_IqIDuLmy5HJiJ_27JcoGZQ_Yr_-963Y",   // the "anon public" key (safe in the browser; the database rules protect the data)
 
   // Google Analytics 4 → Admin → Data streams → Web → Measurement ID
   gaMeasurementId: "",   // e.g. "G-ABC123XYZ9"
 
-  siteUrl: "https://skgrouplimited.com",
+   siteUrl: "https://www.skgrouplimited.com",
 };
