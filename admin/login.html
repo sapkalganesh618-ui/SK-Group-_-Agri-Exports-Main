@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · SK Group admin</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0d2818">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/admin.css">
+  <script src="../assets/js/config.js"></script>
+  <script src="../assets/js/admin-boot.js"></script>
+  <script src="../assets/js/data.js" defer></script>
+  <script src="../assets/js/admin.js" defer></script>
+  <script src="../assets/js/admin-live.js" defer></script>
+</head>
+<body class="admin">
+  <main class="admin-login">
+    <form class="admin-login__card" novalidate data-login-form>
+      <img src="../assets/img/brand/logo-horizontal-dark.svg" alt="SK Group" width="150" height="40">
+      <div class="admin-login__intro">
+        <h1>Sign in to SK Group admin</h1>
+        <p>Manage the products shown on skgrouplimited.com.</p>
+      </div>
+      <div class="a-field"><label class="a-field__label" for="login-email">Email *</label><input class="a-input" id="login-email" name="email" type="email" autocomplete="username" required placeholder="admin@skgrouplimited.com"><p class="a-field__error" id="login-email-error"></p></div>
+      <div class="a-field"><span class="a-field__label"><label for="login-password">Password *</label><a class="a-link" href="mailto:contact@skgrouplimited.com?subject=Admin%20password%20reset">Forgot password?</a></span><input class="a-input" id="login-password" name="password" type="password" autocomplete="current-password" required placeholder="••••••••••"><p class="a-field__error" id="login-password-error"></p></div>
+      <button class="a-btn a-btn--default a-btn--block" type="submit">Sign in</button>
+      <p class="admin-login__note">Preview build: sign-in is not connected to a server yet, so any email and password opens the admin with sample data.</p>
+      <a class="a-link a-link--muted" href="../index.html">← Back to website</a>
+    </form>
+  </main>
+</body>
+</html>

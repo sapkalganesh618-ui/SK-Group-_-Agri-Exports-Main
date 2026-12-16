@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard · SK Group admin</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0d2818">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/admin.css">
+  <script src="../assets/js/config.js"></script>
+  <script src="../assets/js/admin-boot.js"></script>
+  <script src="../assets/js/data.js" defer></script>
+  <script src="../assets/js/admin.js" defer></script>
+  <script src="../assets/js/admin-live.js" defer></script>
+</head>
+<body class="admin">
+  <a class="skip-link" href="#admin-main">Skip to content</a>
+  <div class="admin-shell" data-admin-shell>
+  <!-- Admin/Section/Sidebar · Theme=Dark -->
+  <aside class="admin-sidebar" id="admin-sidebar" aria-label="Admin">
+    <a class="admin-sidebar__logo" href="index.html" aria-label="SK Group admin home"><img src="../assets/img/brand/logo-horizontal-white.svg" alt="SK Group" width="132" height="35"></a>
+    <nav aria-label="Admin sections">
+      <ul>
+        <li><a class="admin-nav-item" href="index.html" aria-current="page">Dashboard</a></li>
+        <li class="admin-sidebar__group">Insights</li>
+        <li><a class="admin-nav-item" href="traffic.html">Traffic</a></li>
+        <li><a class="admin-nav-item" href="regions.html">Regions</a></li>
+        <li><a class="admin-nav-item" href="activity.html">Activity</a></li>
+        <li class="admin-sidebar__group">Catalogue</li>
+        <li><a class="admin-nav-item" href="products.html">Products</a></li>
+        <li><a class="admin-nav-item" href="categories.html">Categories</a></li>
+        <li><a class="admin-nav-item" href="media.html">Media library</a></li>
+        <li class="admin-sidebar__group">Sales</li>
+        <li><a class="admin-nav-item" href="enquiries.html">Enquiries</a></li>
+        <li><a class="admin-nav-item" href="quotes.html">Quotes</a></li>
+        <li class="admin-sidebar__group">Site</li>
+        <li><a class="admin-nav-item" href="../index.html" target="_blank" rel="noopener">View website ↗</a></li>
+        <li><a class="admin-nav-item" href="settings.html">Settings</a></li>
+      </ul>
+    </nav>
+    <div class="admin-sidebar__grow"></div>
+    <div class="admin-sidebar__user">
+      <span class="admin-avatar" aria-hidden="true">SK</span>
+      <span class="admin-sidebar__who"><strong>Admin</strong><span>contact@skgrouplimited.com</span></span>
+    </div>
+    <a class="admin-nav-item" href="login.html" data-logout>Log out</a>
+  </aside>
+
+    <div class="admin-main">
+    <header class="admin-topbar">
+      <button class="a-btn a-btn--outline a-btn--sm admin-topbar__menu" type="button" aria-controls="admin-sidebar" aria-expanded="false" data-admin-menu>Menu</button>
+      <form class="admin-topbar__search" role="search" action="products.html" data-admin-search>
+        <label class="sr-only" for="admin-search">Search products</label>
+        <input class="a-input" id="admin-search" name="q" type="search" placeholder="Search…  ⌘K" autocomplete="off">
+      </form>
+      <a class="a-btn a-btn--outline a-btn--sm" href="../index.html" target="_blank" rel="noopener">View site ↗</a>
+    </header>
+      <main class="admin-body" id="admin-main">
+      <div class="admin-title-row">
+        <div class="admin-title-row__text">
+          <div class="admin-title"><h1>Dashboard</h1><span class="admin-sample">Sample data</span></div>
+          <p class="admin-title-row__desc">Website traffic, enquiries and activity for the last 30 days.</p>
+        </div>
+        <div class="admin-title-row__actions"><label class="sr-only" for="range">Date range</label><select class="a-input a-btn--sm" id="range" style="width:auto" data-range><option>Last 30 days</option><option>Last 7 days</option><option>Last 90 days</option></select><a class="a-btn a-btn--ghost a-btn--sm" href="../index.html" target="_blank" rel="noopener">View website ↗</a></div>
+      </div>
+      <div class="a-stats" data-loadable>
+        <div class="a-stat"><span class="a-stat__label">Visitors</span><span class="a-stat__value">12,480</span><span class="a-stat__hint">+8.2% vs previous 30 days</span></div>
+        <div class="a-stat"><span class="a-stat__label">Page views</span><span class="a-stat__value">38,920</span><span class="a-stat__hint">3.1 pages per visit</span></div>
+        <div class="a-stat"><span class="a-stat__label">Enquiries</span><span class="a-stat__value">46</span><span class="a-stat__hint">Contact form and WhatsApp</span></div>
+        <div class="a-stat"><span class="a-stat__label">Quote requests</span><span class="a-stat__value">21</span><span class="a-stat__hint">From the quote form</span></div>
+      </div>
+      <div class="a-row a-row--2-1">
+        <section class="a-card a-chart" aria-labelledby="chart-title" data-loadable>
+          <div class="a-card__header">
+            <div class="a-card__titles"><h2 class="a-card__title" id="chart-title">Website traffic</h2><p class="a-card__sub">Visitors per day · last 30 days</p></div>
+            <div class="a-legend" aria-hidden="true"><span><i></i>Visitors</span><span><i class="is-alt"></i>Page views</span></div>
+          </div>
+          <svg viewBox="0 0 680 220" preserveAspectRatio="none" role="img" aria-label="Visitors per day rose from about 320 to about 420 over 30 days; page views from about 1,080 to about 1,290.">
+            <line x1="0" x2="680" y1="0" y2="0" stroke="#f5f5f4" vector-effect="non-scaling-stroke"/><line x1="0" x2="680" y1="55" y2="55" stroke="#f5f5f4" vector-effect="non-scaling-stroke"/><line x1="0" x2="680" y1="110" y2="110" stroke="#f5f5f4" vector-effect="non-scaling-stroke"/><line x1="0" x2="680" y1="165" y2="165" stroke="#f5f5f4" vector-effect="non-scaling-stroke"/><line x1="0" x2="680" y1="220" y2="220" stroke="#f5f5f4" vector-effect="non-scaling-stroke"/>
+            <path d="M0.0 110.1 L23.4 98.3 L46.9 101.1 L70.3 84.8 L93.8 88.6 L117.2 81.0 L140.7 93.8 L164.1 99.7 L187.6 91.4 L211.0 95.5 L234.5 105.9 L257.9 98.3 L281.4 88.3 L304.8 93.5 L328.3 101.8 L351.7 91.7 L375.2 97.3 L398.6 94.9 L422.1 82.4 L445.5 77.9 L469.0 81.0 L492.4 72.0 L515.9 58.9 L539.3 63.7 L562.8 67.9 L586.2 60.3 L609.7 54.7 L633.1 65.8 L656.6 71.0 L680.0 75.5 L680 220 L0 220 Z" fill="#ecfdf5"/>
+            <path d="M0.0 50.3 L23.4 59.7 L46.9 47.1 L70.3 56.6 L93.8 61.3 L117.2 47.9 L140.7 53.4 L164.1 44.0 L187.6 51.9 L211.0 64.4 L234.5 58.1 L257.9 45.6 L281.4 52.6 L304.8 56.6 L328.3 50.3 L351.7 55.0 L375.2 44.0 L398.6 36.1 L422.1 45.6 L445.5 39.3 L469.0 25.1 L492.4 33.0 L515.9 29.9 L539.3 15.7 L562.8 22.0 L586.2 26.7 L609.7 14.1 L633.1 25.1 L656.6 20.4 L680.0 17.3" fill="none" stroke="#78716c" stroke-width="1.5" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>
+            <path d="M0.0 110.1 L23.4 98.3 L46.9 101.1 L70.3 84.8 L93.8 88.6 L117.2 81.0 L140.7 93.8 L164.1 99.7 L187.6 91.4 L211.0 95.5 L234.5 105.9 L257.9 98.3 L281.4 88.3 L304.8 93.5 L328.3 101.8 L351.7 91.7 L375.2 97.3 L398.6 94.9 L422.1 82.4 L445.5 77.9 L469.0 81.0 L492.4 72.0 L515.9 58.9 L539.3 63.7 L562.8 67.9 L586.2 60.3 L609.7 54.7 L633.1 65.8 L656.6 71.0 L680.0 75.5" fill="none" stroke="#133e26" stroke-width="2" vector-effect="non-scaling-stroke"/>
+          </svg>
+          <div class="a-chart__axis" aria-hidden="true"><span>16 Nov</span><span>23 Nov</span><span>30 Nov</span><span>7 Dec</span><span>14 Dec</span></div>
+        </section>
+        <section class="a-card" aria-labelledby="top-regions" data-loadable>
+          <div class="a-card__header"><h2 class="a-card__title" id="top-regions">Top regions</h2><a class="a-link" href="regions.html">Regions →</a></div>
+          <ul class="a-bars">
+            <li class="a-bar"><span class="a-bar__top"><span class="a-bar__label">United Kingdom &amp; Europe</span><span class="a-bar__value">42%</span></span><span class="a-bar__track"><span class="a-bar__fill" style="width:100%"></span></span></li>
+            <li class="a-bar"><span class="a-bar__top"><span class="a-bar__label">Middle East &amp; GCC</span><span class="a-bar__value">23%</span></span><span class="a-bar__track"><span class="a-bar__fill" style="width:55%"></span></span></li>
+            <li class="a-bar"><span class="a-bar__top"><span class="a-bar__label">South-East &amp; East Asia</span><span class="a-bar__value">17%</span></span><span class="a-bar__track"><span class="a-bar__fill" style="width:40%"></span></span></li>
+            <li class="a-bar"><span class="a-bar__top"><span class="a-bar__label">Africa</span><span class="a-bar__value">11%</span></span><span class="a-bar__track"><span class="a-bar__fill" style="width:26%"></span></span></li>
+            <li class="a-bar"><span class="a-bar__top"><span class="a-bar__label">Other regions</span><span class="a-bar__value">7%</span></span><span class="a-bar__track"><span class="a-bar__fill" style="width:17%"></span></span></li>
+          </ul>
+        </section>
+      </div>
+      <div class="a-row a-row--2">
+        <section class="a-card" aria-labelledby="top-pages" data-loadable>
+          <div class="a-card__header"><h2 class="a-card__title" id="top-pages">Top pages</h2><a class="a-link" href="traffic.html">Traffic →</a></div>
+          <ul class="a-bars">
+            <li class="a-bar"><span class="a-bar__top"><span class="a-bar__label">Home</span><span class="a-bar__value">9,210</span></span><span class="a-bar__track"><span class="a-bar__fill" style="width:100%"></span></span></li>
+            <li class="a-bar"><span class="a-bar__top"><span class="a-bar__label">Products</span><span class="a-bar__value">6,480</span></span><span class="a-bar__track"><span class="a-bar__fill" style="width:70%"></span></span></li>
+            <li class="a-bar"><span class="a-bar__top"><span class="a-bar__label">Pulses &amp; Lentils</span><span class="a-bar__value">3,940</span></span><span class="a-bar__track"><span class="a-bar__fill" style="width:43%"></span></span></li>
+            <li class="a-bar"><span class="a-bar__top"><span class="a-bar__label">Request a quote</span><span class="a-bar__value">2,310</span></span><span class="a-bar__track"><span class="a-bar__fill" style="width:25%"></span></span></li>
+            <li class="a-bar"><span class="a-bar__top"><span class="a-bar__label">Contact</span><span class="a-bar__value">1,870</span></span><span class="a-bar__track"><span class="a-bar__fill" style="width:20%"></span></span></li>
+          </ul>
+        </section>
+        <section class="a-card" aria-labelledby="recent-activity" data-loadable>
+          <div class="a-card__header"><h2 class="a-card__title" id="recent-activity">Recent activity</h2><a class="a-link" href="activity.html">Activity →</a></div>
+          <ul class="a-activity">
+            <li><span class="a-activity__text"><span>New quote request: Soybean Meal (DOC)</span><span class="a-activity__meta">United Arab Emirates · 12 min ago</span></span></li>
+            <li><span class="a-activity__text"><span>New enquiry: Kabuli chickpeas</span><span class="a-activity__meta">United Kingdom · 38 min ago</span></span></li>
+            <li><span class="a-activity__text"><span>Product updated: Turmeric</span><span class="a-activity__meta">Admin · 1 h ago</span></span></li>
+            <li><span class="a-activity__text"><span>New enquiry: Red onion</span><span class="a-activity__meta">Malaysia · 5 h ago</span></span></li>
+            <li><span class="a-activity__text"><span>New quote request: Yellow maize</span><span class="a-activity__meta">Kenya · 7 h ago</span></span></li>
+          </ul>
+        </section>
+      </div>
+      </main>
+    </div>
+  </div>
+  <div class="a-toast" role="status" aria-live="polite" hidden data-toast>
+    <span class="a-toast__dot" aria-hidden="true">✓</span>
+    <span class="a-toast__msg"><strong data-toast-title></strong><span data-toast-text></span></span>
+    <a class="a-btn a-btn--outline a-btn--sm" href="#" hidden data-toast-action>View</a>
+  </div>
+</body>
+</html>

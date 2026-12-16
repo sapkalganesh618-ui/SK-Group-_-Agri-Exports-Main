@@ -1,0 +1,7 @@
+# Not part of the site
+*.zip
+_t*
+node_modules/
+.DS_Store
+Thumbs.db
+.env

@@ -1,0 +1,103 @@
+/* =========================================================
+   SK Group — motion styles (public pages)
+   Used with assets/js/motion-boot.js + motion.js (GSAP + Lenis).
+   Load order: tokens → base → components → layout → pages/<page> → motion
+   ========================================================= */
+
+/* ---------- Lenis (from lenis/dist/lenis.css) ---------- */
+html.lenis, html.lenis body { height: auto; }
+.lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-smooth iframe { pointer-events: none; }
+.lenis.lenis-autoToggle { transition-property: overflow; transition-duration: 1ms; transition-behavior: allow-discrete; }
+html.motion { scroll-behavior: auto; }
+
+/* ---------- GSAP takes over transforms it animates ---------- */
+.motion-ready .reveal { transition: none; } /* stays hidden (components.css) until GSAP reveals it */
+.motion-ready :is(.tile__photo, .product-card__media img, .feature__photo, .process__photo, .media-split__photo, .buyer-card__photo) { transition: none; will-change: transform; }
+.motion-ready .tile { transform-style: preserve-3d; }
+
+/* Hero is held until motion.js has set its start state (no flash) */
+.hero-hold main > :is(.hero, .cat-hero) :is(.hero__content > *, .cat-hero__text > *, .cat-hero__photo) { opacity: 0; }
+
+/* SplitText line masks */
+.split-line { padding-bottom: 0.06em; margin-bottom: -0.06em; }
+
+/* ---------- Scroll progress ---------- */
+.scroll-progress {
+  position: fixed; inset: 0 0 auto 0; z-index: 70; height: 2px;
+  background: var(--brand-dark-accent);
+  transform: scaleX(0); transform-origin: 0 50%;
+  pointer-events: none;
+}
+
+/* ---------- Page transition curtain ---------- */
+.curtain {
+  position: fixed; inset: 0; z-index: 190;
+  display: grid; place-items: center;
+  background: linear-gradient(180deg, #0d2818 0%, #123a24 100%);
+  visibility: hidden;
+  pointer-events: none;
+}
+.curtain__mark {
+  width: 64px; height: 64px;
+  background: url("../img/brand/logo-primary-white.svg") center / contain no-repeat;
+  opacity: 0.9;
+}
+/* Before motion.js runs, a page reached through a transition starts covered */
+html.is-entering body::before {
+  content: ""; position: fixed; inset: 0; z-index: 191;
+  background: linear-gradient(180deg, #0d2818 0%, #123a24 100%);
+}
+
+/* ---------- Home intro (logo draws itself) ---------- */
+.intro { display: none; }
+.intro-on .intro {
+  position: fixed; inset: 0; z-index: 200;
+  display: grid; place-items: center;
+  background: radial-gradient(120% 90% at 50% 40%, #154a2d 0%, #0d2818 55%, #0a1a10 100%);
+  cursor: pointer;
+}
+.intro-on body { overflow: hidden; }
+.intro__mark { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+.intro__svg { width: min(220px, 46vw); height: auto; overflow: visible; }
+.intro__svg path { fill: var(--brand-dark-heading); fill-opacity: 0; stroke: var(--brand-dark-accent); stroke-width: 0.5; }
+.intro__leaf { fill: var(--brand-dark-accent) !important; stroke: none !important; }
+.intro__word { stroke: none !important; }
+.intro__tag { color: var(--brand-dark-text-muted); letter-spacing: 0.24em; }
+.intro__skip { position: absolute; bottom: 28px; color: var(--brand-dark-text-muted); font-size: 12px; letter-spacing: 0.08em; }
+
+/* ---------- Cookie banner (analytics.js) ---------- */
+.consent {
+  position: fixed; left: 24px; bottom: 24px; z-index: 120;
+  display: flex; flex-direction: column; gap: 16px;
+  width: min(420px, calc(100vw - 32px));
+  padding: 20px;
+  border-radius: var(--radius-xl);
+  background: rgba(15, 26, 20, 0.94);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  border: 1px solid var(--brand-dark-border);
+  color: var(--brand-dark-text);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  opacity: 0; transform: translateY(16px);
+  transition: opacity 300ms var(--ease), transform 300ms var(--ease);
+}
+.consent.is-in { opacity: 1; transform: none; }
+.consent__text { font-size: 14px; line-height: 21px; }
+.consent__text .link-inline { color: var(--brand-dark-accent); }
+.consent__actions { display: flex; justify-content: flex-end; gap: 8px; }
+.consent .btn { min-height: 40px; padding-inline: 18px; }
+.link-footer--button { background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
+
+/* ---------- Database-rendered product grid: loading (Figma 03–10 · Loading) ---------- */
+.product-grid[aria-busy="true"] .product-card__body > * { color: transparent !important; position: relative; }
+.product-grid[aria-busy="true"] .product-card__body > *::after {
+  content: ""; position: absolute; left: 0; top: 50%; width: min(100%, 70%); height: 0.7em; transform: translateY(-50%);
+  border-radius: 999px; background: var(--skeleton-light);
+  animation: skeleton-pulse var(--skeleton-pulse) ease-in-out infinite alternate;
+}
+.product-grid[aria-busy="true"] .product-card__specs .spec-row > * { color: transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  .intro, .curtain, .scroll-progress { display: none !important; }
+}

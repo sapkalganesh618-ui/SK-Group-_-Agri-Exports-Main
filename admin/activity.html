@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Activity · SK Group admin</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0d2818">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/admin.css">
+  <script src="../assets/js/config.js"></script>
+  <script src="../assets/js/admin-boot.js"></script>
+  <script src="../assets/js/data.js" defer></script>
+  <script src="../assets/js/admin.js" defer></script>
+  <script src="../assets/js/admin-live.js" defer></script>
+</head>
+<body class="admin">
+  <a class="skip-link" href="#admin-main">Skip to content</a>
+  <div class="admin-shell" data-admin-shell>
+  <!-- Admin/Section/Sidebar · Theme=Dark -->
+  <aside class="admin-sidebar" id="admin-sidebar" aria-label="Admin">
+    <a class="admin-sidebar__logo" href="index.html" aria-label="SK Group admin home"><img src="../assets/img/brand/logo-horizontal-white.svg" alt="SK Group" width="132" height="35"></a>
+    <nav aria-label="Admin sections">
+      <ul>
+        <li><a class="admin-nav-item" href="index.html">Dashboard</a></li>
+        <li class="admin-sidebar__group">Insights</li>
+        <li><a class="admin-nav-item" href="traffic.html">Traffic</a></li>
+        <li><a class="admin-nav-item" href="regions.html">Regions</a></li>
+        <li><a class="admin-nav-item" href="activity.html" aria-current="page">Activity</a></li>
+        <li class="admin-sidebar__group">Catalogue</li>
+        <li><a class="admin-nav-item" href="products.html">Products</a></li>
+        <li><a class="admin-nav-item" href="categories.html">Categories</a></li>
+        <li><a class="admin-nav-item" href="media.html">Media library</a></li>
+        <li class="admin-sidebar__group">Sales</li>
+        <li><a class="admin-nav-item" href="enquiries.html">Enquiries</a></li>
+        <li><a class="admin-nav-item" href="quotes.html">Quotes</a></li>
+        <li class="admin-sidebar__group">Site</li>
+        <li><a class="admin-nav-item" href="../index.html" target="_blank" rel="noopener">View website ↗</a></li>
+        <li><a class="admin-nav-item" href="settings.html">Settings</a></li>
+      </ul>
+    </nav>
+    <div class="admin-sidebar__grow"></div>
+    <div class="admin-sidebar__user">
+      <span class="admin-avatar" aria-hidden="true">SK</span>
+      <span class="admin-sidebar__who"><strong>Admin</strong><span>contact@skgrouplimited.com</span></span>
+    </div>
+    <a class="admin-nav-item" href="login.html" data-logout>Log out</a>
+  </aside>
+
+    <div class="admin-main">
+    <header class="admin-topbar">
+      <button class="a-btn a-btn--outline a-btn--sm admin-topbar__menu" type="button" aria-controls="admin-sidebar" aria-expanded="false" data-admin-menu>Menu</button>
+      <form class="admin-topbar__search" role="search" action="products.html" data-admin-search>
+        <label class="sr-only" for="admin-search">Search products</label>
+        <input class="a-input" id="admin-search" name="q" type="search" placeholder="Search…  ⌘K" autocomplete="off">
+      </form>
+      <a class="a-btn a-btn--outline a-btn--sm" href="../index.html" target="_blank" rel="noopener">View site ↗</a>
+    </header>
+      <main class="admin-body" id="admin-main">
+      <div class="admin-title-row">
+        <div class="admin-title-row__text">
+          <div class="admin-title"><h1>Activity</h1><span class="admin-sample">Sample data</span></div>
+          <p class="admin-title-row__desc">Everything that happened on the website and in the admin, newest first.</p>
+        </div>
+        <div class="admin-title-row__actions"><label class="sr-only" for="activity-type">Event type</label><select class="a-input" style="width:auto;min-height:32px" id="activity-type" data-filter-type="activity"><option value="">All events</option><option>Quote request</option><option>Enquiry</option><option>Product updated</option><option>Product added</option><option>Draft saved</option></select><button class="a-btn a-btn--outline a-btn--sm" type="button" data-export="activity">Export CSV</button></div>
+      </div>
+      <div class="a-stats" data-loadable>
+        <div class="a-stat"><span class="a-stat__label">Events today</span><span class="a-stat__value">64</span><span class="a-stat__hint">Visits, forms and admin changes</span></div>
+        <div class="a-stat"><span class="a-stat__label">Form submissions</span><span class="a-stat__value">9</span><span class="a-stat__hint">Enquiries and quote requests</span></div>
+        <div class="a-stat"><span class="a-stat__label">Admin changes</span><span class="a-stat__value">4</span><span class="a-stat__hint">Products and settings</span></div>
+        <div class="a-stat"><span class="a-stat__label">Active now</span><span class="a-stat__value">7</span><span class="a-stat__hint">Visitors on the site</span></div>
+      </div>
+      <section class="a-table-card" data-loadable aria-label="activity">
+        <div class="a-table-wrap">
+          <table class="a-table" id="activity" data-table>
+            <thead><tr><th scope="col" data-col="0">Event</th><th scope="col" class="is-small" data-col="1">Detail</th><th scope="col" class="is-muted" data-col="2">Region</th><th scope="col" class="is-muted" data-col="3">Time</th><th scope="col" data-col="4">Type</th></tr></thead>
+            <tbody>
+            <tr data-type="Quote request"><td data-col="0"><strong style="font-weight:500">Quote request</strong></td><td class="is-small" data-col="1"><span>Soybean Meal (DOC) · Jebel Ali</span></td><td class="is-muted" data-col="2"><span>United Arab Emirates</span></td><td class="is-muted" data-col="3"><span>12 min ago</span></td><td data-col="4"><span class="a-badge a-badge--new" data-status>New</span></td></tr>
+            <tr data-type="Enquiry"><td data-col="0"><strong style="font-weight:500">Enquiry</strong></td><td class="is-small" data-col="1"><span>Kabuli chickpeas</span></td><td class="is-muted" data-col="2"><span>United Kingdom</span></td><td class="is-muted" data-col="3"><span>38 min ago</span></td><td data-col="4"><span class="a-badge a-badge--new" data-status>New</span></td></tr>
+            <tr data-type="Product updated"><td data-col="0"><strong style="font-weight:500">Product updated</strong></td><td class="is-small" data-col="1"><span>Turmeric · specs edited</span></td><td class="is-muted" data-col="2"><span>Admin</span></td><td class="is-muted" data-col="3"><span>1 h ago</span></td><td data-col="4"><span class="a-badge a-badge--published" data-status>Published</span></td></tr>
+            <tr data-type="Enquiry"><td data-col="0"><strong style="font-weight:500">Enquiry</strong></td><td class="is-small" data-col="1"><span>Red onion</span></td><td class="is-muted" data-col="2"><span>Malaysia</span></td><td class="is-muted" data-col="3"><span>5 h ago</span></td><td data-col="4"><span class="a-badge a-badge--new" data-status>New</span></td></tr>
+            <tr data-type="Quote request"><td data-col="0"><strong style="font-weight:500">Quote request</strong></td><td class="is-small" data-col="1"><span>Yellow maize · Mombasa</span></td><td class="is-muted" data-col="2"><span>Kenya</span></td><td class="is-muted" data-col="3"><span>7 h ago</span></td><td data-col="4"><span class="a-badge a-badge--new" data-status>New</span></td></tr>
+            <tr data-type="Product added"><td data-col="0"><strong style="font-weight:500">Product added</strong></td><td class="is-small" data-col="1"><span>Kabuli Chickpeas 12 mm</span></td><td class="is-muted" data-col="2"><span>Admin</span></td><td class="is-muted" data-col="3"><span>Yesterday</span></td><td data-col="4"><span class="a-badge a-badge--published" data-status>Published</span></td></tr>
+            <tr data-type="Draft saved"><td data-col="0"><strong style="font-weight:500">Draft saved</strong></td><td class="is-small" data-col="1"><span>Jaggery · description</span></td><td class="is-muted" data-col="2"><span>Admin</span></td><td class="is-muted" data-col="3"><span>Yesterday</span></td><td data-col="4"><span class="a-badge a-badge--draft" data-status>Draft</span></td></tr>
+            <tr data-type="Enquiry"><td data-col="0"><strong style="font-weight:500">Enquiry</strong></td><td class="is-small" data-col="1"><span>Groundnut kernels</span></td><td class="is-muted" data-col="2"><span>Saudi Arabia</span></td><td class="is-muted" data-col="3"><span>2 days ago</span></td><td data-col="4"><span class="a-badge a-badge--replied" data-status>Replied</span></td></tr>
+            </tbody>
+          </table>
+          <p class="a-empty" hidden data-empty>No rows match these filters.</p>
+        </div>
+      </section>
+      </main>
+    </div>
+  </div>
+  <div class="a-toast" role="status" aria-live="polite" hidden data-toast>
+    <span class="a-toast__dot" aria-hidden="true">✓</span>
+    <span class="a-toast__msg"><strong data-toast-title></strong><span data-toast-text></span></span>
+    <a class="a-btn a-btn--outline a-btn--sm" href="#" hidden data-toast-action>View</a>
+  </div>
+</body>
+</html>

@@ -1,0 +1,532 @@
+/* =========================================================
+   SK Group — admin, live mode (Supabase)
+   Runs only when assets/js/config.js has database keys. Adds:
+     · real sign-in (Supabase Auth) limited to emails in the "admins" table,
+       password reset by email, sign-out, and a guard on every admin page
+     · Products: list, add, edit, publish/unpublish, delete, photo upload
+     · Categories counts, Media library (photo storage), Enquiries, Quotes,
+       Activity log, Dashboard enquiry/quote figures, Settings
+   Traffic, Regions and the visitor figures stay sample data: they come from
+   Google Analytics, which has no browser API for this (see docs/LAUNCH.md).
+   ========================================================= */
+(function () {
+  const A = window.SKAdmin;
+  const D = window.SKData;
+  if (!A || !A.LIVE || !D) return;
+  const { $, $$, esc, toast, setLoading } = A;
+
+  const page = location.pathname.split("/").pop() || "index.html";
+  const params = new URLSearchParams(location.search);
+  const BUCKET = "product-photos";
+  const CAT_PHOTO = { "grains-cereals": "grains", "pulses-lentils": "pulses", oilseeds: "oilseeds", spices: "spices", "fresh-produce": "produce", seeds: "seeds", "animal-feed": "feed", processed: "processed" };
+  let sb = null;
+  let CATS = [];
+
+  const ready = D.client().then((c) => (sb = c));
+  const slugify = (s) => s.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
+  const fmtDate = (iso) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  function ago(iso) {
+    const s = (Date.now() - new Date(iso).getTime()) / 1000;
+    if (s < 60) return "Just now";
+    if (s < 3600) return `${Math.round(s / 60)} min ago`;
+    if (s < 86400) return `${Math.round(s / 3600)} h ago`;
+    const d = Math.round(s / 86400);
+    return d === 1 ? "Yesterday" : d < 7 ? `${d} days ago` : fmtDate(iso);
+  }
+  const since = (days) => new Date(Date.now() - days * 86400000).toISOString();
+  const statCards = () => $$(".a-stat");
+  function setStat(i, value, hint) {
+    const card = statCards()[i];
+    if (!card) return;
+    if (value !== undefined) $(".a-stat__value", card).textContent = value;
+    if (hint !== undefined) $(".a-stat__hint", card).textContent = hint;
+  }
+  function fail(err, title = "Something went wrong") {
+    console.error(err);
+    document.documentElement.classList.remove("auth-pending");
+    toast(title, err && err.message ? err.message : String(err));
+  }
+  async function loadCategories() {
+    if (CATS.length) return CATS;
+    const { data, error } = await sb.from("categories").select("slug, name").order("sort");
+    if (error) throw error;
+    CATS = data;
+    return CATS;
+  }
+  const catName = (slug) => (CATS.find((c) => c.slug === slug) || {}).name || slug;
+  const catSlug = (name) => (CATS.find((c) => c.name === name) || {}).slug;
+  const photoOf = (p) => D.photoUrl(p.photo_url) || `../assets/img/photos/${CAT_PHOTO[p.category_slug] || "hero"}.jpg`;
+
+  /* ---------- Sign-in ---------- */
+  function loginError(msg) {
+    const el = $("#login-password-error");
+    if (el) el.textContent = msg;
+  }
+
+  A.hooks.login = async (form) => {
+    const btn = $('[type="submit"]', form);
+    btn.disabled = true;
+    const label = btn.textContent;
+    btn.textContent = form.dataset.mode === "reset" ? "Saving…" : "Signing in…";
+    try {
+      await ready;
+      if (form.dataset.mode === "reset") {
+        const { error } = await sb.auth.updateUser({ password: form.password.value });
+        if (error) throw error;
+        location.href = "index.html";
+        return;
+      }
+      const { error } = await sb.auth.signInWithPassword({ email: form.email.value.trim(), password: form.password.value });
+      if (error) throw error;
+      const { data: ok } = await sb.rpc("is_admin");
+      if (!ok) {
+        await sb.auth.signOut();
+        throw new Error("This account is not on the admin list. Add its email to the admins table in Supabase.");
+      }
+      const next = params.get("next");
+      location.href = next && /^[a-z0-9-]+\.html(\?[^<>"]*)?$/.test(next) ? next : "index.html";
+    } catch (err) {
+      loginError(/invalid login/i.test(err.message) ? "Email or password is wrong." : err.message);
+      btn.disabled = false;
+      btn.textContent = label;
+    }
+  };
+
+  A.hooks.logout = async () => {
+    try { await ready; await sb.auth.signOut(); } finally { location.href = "login.html"; }
+  };
+
+  async function loginPage() {
+    const form = $("[data-login-form]");
+    if (!form) return;
+    $(".admin-login__note")?.remove();
+    if (params.get("denied")) loginError("That account is not on the admin list.");
+    await ready;
+    // Already signed in → straight to the dashboard
+    const { data: { session } } = await sb.auth.getSession();
+    // Password reset: the emailed link signs the user in and lands here
+    sb.auth.onAuthStateChange((event) => {
+      if (event !== "PASSWORD_RECOVERY") return;
+      form.dataset.mode = "reset";
+      $(".admin-login__intro h1").textContent = "Choose a new password";
+      $(".admin-login__intro p").textContent = "At least 8 characters. You will be signed in afterwards.";
+      $('label[for="login-password"]').textContent = "New password *";
+      form.password.setAttribute("autocomplete", "new-password");
+      form.password.minLength = 8;
+      $('[type="submit"]', form).textContent = "Save password";
+    });
+    if (session && !location.hash.includes("type=recovery")) {
+      const { data: ok } = await sb.rpc("is_admin");
+      if (ok) location.replace("index.html");
+    }
+    // "Forgot password?" sends a reset email instead of opening the mail app
+    const forgot = $('a[href^="mailto:"]', form);
+    forgot?.addEventListener("click", async (e) => {
+      e.preventDefault();
+      const email = form.email.value.trim();
+      if (!email) { $("#login-email-error").textContent = "Enter your email first, then click Forgot password."; form.email.focus(); return; }
+      const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+      loginError(error ? error.message : "If that email is an admin, a reset link is on its way.");
+    });
+  }
+
+  /* ---------- Guard every other admin page ---------- */
+  async function guard() {
+    await ready;
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) { location.replace(`login.html?next=${encodeURIComponent(page + location.search)}`); return false; }
+    const { data: ok, error } = await sb.rpc("is_admin");
+    if (error || !ok) { await sb.auth.signOut(); location.replace("login.html?denied=1"); return false; }
+    const email = session.user.email || "";
+    $$(".admin-sidebar__who span").forEach((el) => (el.textContent = email));
+    $$(".admin-avatar").forEach((el) => (el.textContent = email.slice(0, 2).toUpperCase()));
+    document.documentElement.classList.remove("auth-pending");
+    return true;
+  }
+
+  /* ---------- Products (A2/A4) ---------- */
+  function productRow(p) {
+    const status = p.status === "published" ? "Published" : "Draft";
+    const name = catName(p.category_slug);
+    const specs = (p.specs || []).map((s) => s.value).filter(Boolean).join(" · ") || "—";
+    return `<tr data-id="${p.id}" data-name="${esc(p.name)}" data-cat="${esc(name)}" data-status="${status}" data-photo="${esc(p.photo_url || "")}" data-href="../products/${p.category_slug}.html">
+      <td class="is-check"><input class="a-check" type="checkbox" aria-label="Select ${esc(p.name)}" data-select-row></td>
+      <td data-col="0"><span class="a-product-cell"><img src="${esc(photoOf(p))}" alt="" width="40" height="40"><span>${esc(p.name)}${p.featured ? ' <span class="a-badge a-badge--draft" title="Shown on the home page">Home</span>' : ""}</span></span></td>
+      <td data-col="1"><span>${esc(name)}</span></td>
+      <td data-col="2"><span class="is-small">${esc(specs)}</span></td>
+      <td data-col="3"><span class="a-badge a-badge--${status.toLowerCase()}" data-status>${status}</span></td>
+      <td data-col="4"><span class="is-muted">${ago(p.updated_at)}</span></td>
+      <td class="is-menu"><button class="a-row-action" type="button" aria-label="Actions for ${esc(p.name)}" data-row-menu>···</button></td>
+    </tr>`;
+  }
+
+  function productStats() {
+    const rows = $$("#products tbody tr");
+    const pub = rows.filter((r) => r.dataset.status === "Published").length;
+    setStat(0, rows.length, `Across ${CATS.length} categories`);
+    setStat(1, CATS.length);
+    setStat(2, pub);
+    setStat(3, rows.length - pub);
+    const count = $("[data-selected-count]");
+    if (count) count.textContent = `0 of ${rows.length} row(s) selected.`;
+  }
+
+  async function productsPage() {
+    const table = $("#products");
+    if (!table) return;
+    const regions = [$(".a-stats"), table.closest(".a-table-card")];
+    regions.forEach((r) => setLoading(r, true));
+    try {
+      await loadCategories();
+      const { data, error } = await sb.from("products").select("*").order("updated_at", { ascending: false });
+      if (error) throw error;
+      $("tbody", table).innerHTML = data.map(productRow).join("");
+      table.dataset.actions = "edit,view,toggle,delete";
+      productStats();
+      const saved = params.get("saved");
+      if (saved) {
+        const live = params.get("status") === "published";
+        const cat = params.get("cat");
+        toast(live ? "Product published" : "Draft saved",
+          live ? `${saved} is now live in ${catName(cat)}.` : `${saved} is saved as a draft and not shown on the site.`,
+          live ? { href: `../products/${cat}.html`, label: "View" } : null);
+        history.replaceState(null, "", location.pathname);
+      }
+      const q = params.get("q");
+      if (q) { $("#filter-q").value = q; $("#admin-search").value = q; }
+    } catch (err) { fail(err, "Could not load products"); }
+    regions.forEach((r) => setLoading(r, false));
+    A.applyFilters("products");
+    A.initPhotoLoading(table);
+  }
+
+  const photoPath = (url) => { const m = String(url || "").match(new RegExp(`/${BUCKET}/(.+)$`)); return m ? decodeURIComponent(m[1]) : null; };
+
+  async function salesTable(table) { return table.id === "enquiries" || table.id === "quotes" ? table.id : null; }
+
+  A.hooks.rowAction = async (act, row, table) => {
+    const name = row.dataset.name || "";
+    try {
+      if (table.id === "products") {
+        if (act === "toggle") {
+          const to = row.dataset.status === "Published" ? "draft" : "published";
+          const { error } = await sb.from("products").update({ status: to }).eq("id", row.dataset.id);
+          if (error) throw error;
+          A.setStatus(row, cap(to));
+          toast(to === "published" ? "Published" : "Hidden from the site", name);
+        } else if (act === "delete") {
+          if (!confirm(`Delete "${name}"?\n\nIt disappears from the website straight away. This cannot be undone.`)) return;
+          const { error } = await sb.from("products").delete().eq("id", row.dataset.id);
+          if (error) throw error;
+          const path = photoPath(row.dataset.photo);
+          if (path) await sb.storage.from(BUCKET).remove([path]);
+          row.remove();
+          toast("Product deleted", name);
+        }
+        productStats();
+        return;
+      }
+      const kind = await salesTable(table);
+      if (kind && (act === "Replied" || act === "Closed")) {
+        const { error } = await sb.from(kind).update({ status: act.toLowerCase() }).eq("id", row.dataset.id);
+        if (error) throw error;
+        A.setStatus(row, act);
+        toast(`Marked as ${act.toLowerCase()}`, name);
+      }
+    } catch (err) { fail(err, "Could not update"); }
+  };
+
+  /* ---------- Add / edit product (A3) ---------- */
+  async function uniqueSlug(name) {
+    const base = slugify(name) || "product";
+    const { data } = await sb.from("products").select("slug").like("slug", `${base}%`);
+    const taken = new Set((data || []).map((r) => r.slug));
+    let s = base, i = 2;
+    while (taken.has(s)) s = `${base}-${i++}`;
+    return s;
+  }
+
+  A.hooks.saveProduct = async (product, { file, removed }) => {
+    await ready;
+    await loadCategories();
+    const id = params.get("id");
+    const row = {
+      name: product.name,
+      category_slug: catSlug(product.category) || CATS[0].slug,
+      description: product.description,
+      specs: product.specs,
+      featured: product.featured,
+      status: product.status === "Published" ? "published" : "draft",
+    };
+    if (file) {
+      const ext = file.type === "image/png" ? "png" : "jpg";
+      const path = `${slugify(product.name)}-${Date.now()}.${ext}`;
+      const { error } = await sb.storage.from(BUCKET).upload(path, file, { contentType: file.type, cacheControl: "31536000" });
+      if (error) throw error;
+      row.photo_url = sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+    } else if (removed) {
+      row.photo_url = null;
+    }
+    if (id) {
+      const { error } = await sb.from("products").update(row).eq("id", id);
+      if (error) throw error;
+    } else {
+      row.slug = await uniqueSlug(product.name);
+      const { error } = await sb.from("products").insert(row);
+      if (error) throw error;
+    }
+    location.href = `products.html?saved=${encodeURIComponent(product.name)}&status=${row.status}&cat=${row.category_slug}`;
+  };
+
+  async function productForm() {
+    const form = $("[data-product-form]");
+    if (!form) return;
+    try {
+      await loadCategories();
+      // Category list comes from the database
+      const sel = form.category;
+      const current = sel.value;
+      sel.innerHTML = '<option value="">Select a category</option>' + CATS.map((c) => `<option>${esc(c.name)}</option>`).join("");
+      sel.value = current;
+      const id = params.get("id");
+      if (!id) return;
+      const preview = $(".a-preview");
+      setLoading(preview, true);
+      const { data: p, error } = await sb.from("products").select("*").eq("id", id).single();
+      setLoading(preview, false);
+      if (error) throw error;
+      $(".admin-title h1").textContent = "Edit product";
+      $(".admin-title-row__desc").textContent = "Changes go live on the website as soon as you save.";
+      document.title = `Edit ${p.name} · SK Group admin`;
+      form.name.value = p.name;
+      sel.value = catName(p.category_slug);
+      form.description.value = p.description || "";
+      const list = $("[data-spec-list]", form);
+      const add = $("[data-spec-add]", form);
+      $$("[data-spec-row]", list).forEach((r) => r.remove());
+      (p.specs && p.specs.length ? p.specs : [{ label: "", value: "" }]).forEach((s) => {
+        add.click();
+        const r = $$("[data-spec-row]", list).pop();
+        $('[name="spec_label"]', r).value = s.label || "";
+        $('[name="spec_value"]', r).value = s.value || "";
+      });
+      $('[data-switch="published"]').setAttribute("aria-checked", String(p.status === "published"));
+      $('[data-switch="featured"]').setAttribute("aria-checked", String(Boolean(p.featured)));
+      if (p.photo_url) {
+        form._setPhoto(D.photoUrl(p.photo_url));
+        const box = $("[data-photo-file]", form);
+        $("[data-photo-thumb]", box).src = D.photoUrl(p.photo_url);
+        $("[data-photo-name]", box).textContent = "Current photo";
+        box.hidden = false;
+      }
+      form.dispatchEvent(new Event("input"));
+    } catch (err) { fail(err, "Could not load the product"); }
+  }
+
+  /* ---------- Categories (A9) ---------- */
+  async function categoriesPage() {
+    const table = $("#categories");
+    if (!table) return;
+    const card = table.closest(".a-table-card");
+    setLoading(card, true);
+    try {
+      const { data, error } = await sb.from("products").select("category_slug, status, updated_at");
+      if (error) throw error;
+      $$("tbody tr", table).forEach((tr) => {
+        const slug = (tr.dataset.href || "").split("/").pop().replace(".html", "");
+        const mine = data.filter((p) => p.category_slug === slug);
+        const pub = mine.filter((p) => p.status === "published").length;
+        const cells = $$("td", tr);
+        if (cells[1]) cells[1].innerHTML = `<span>${pub} product${pub === 1 ? "" : "s"}${mine.length > pub ? ` · ${mine.length - pub} draft` : ""}</span>`;
+        const last = mine.map((p) => p.updated_at).sort().pop();
+        if (cells[3] && last) cells[3].innerHTML = `<span>${fmtDate(last)}</span>`;
+      });
+    } catch (err) { fail(err, "Could not load categories"); }
+    setLoading(card, false);
+  }
+
+  /* ---------- Enquiries (A11) and Quotes (A12) ---------- */
+  async function salesPage(kind) {
+    const table = $(`#${kind}`);
+    if (!table) return;
+    const regions = [$(".a-stats"), table.closest(".a-table-card")];
+    regions.forEach((r) => setLoading(r, true));
+    $(".admin-sample")?.remove();
+    try {
+      const { data, error } = await sb.from(kind).select("*").order("created_at", { ascending: false }).limit(500);
+      if (error) throw error;
+      const ths = $$("thead th", table);
+      if (kind === "enquiries") { ths[2].textContent = "Name"; }
+      else { ths[2].textContent = "Name"; }
+      $("tbody", table).innerHTML = data.map((r) => {
+        const status = cap(r.status);
+        const subject = encodeURIComponent(`${kind === "quotes" ? "Your quote request" : "Your enquiry"}${r.product ? ": " + r.product : ""} · SK Group`);
+        const second = kind === "quotes" ? `<span>${esc(r.port || "—")}</span>` : `<a class="a-link" href="mailto:${esc(r.email)}?subject=${subject}">${esc(r.email)}</a>`;
+        return `<tr data-id="${r.id}" data-name="${esc(r.product || r.name)}" data-status="${status}" title="${esc(r.message || "")}">
+          <td data-col="0"><strong style="font-weight:500">${esc(r.product || "General enquiry")}</strong><br><span class="is-small">${esc((r.message || "").slice(0, 90))}${(r.message || "").length > 90 ? "…" : ""}</span></td>
+          <td class="is-mono" data-col="1">${second}</td>
+          <td class="is-muted" data-col="2"><span>${esc(r.name)}${kind === "quotes" ? ` · <a class="a-link" href="mailto:${esc(r.email)}?subject=${subject}">${esc(r.email)}</a>` : ""}</span></td>
+          <td class="is-muted" data-col="3"><span>${ago(r.created_at)}</span></td>
+          <td data-col="4"><span class="a-badge a-badge--${r.status}" data-status>${status}</span></td>
+          <td class="is-menu"><button class="a-row-action" type="button" aria-label="Actions for ${esc(r.product || r.name)}" data-row-menu>···</button></td>
+        </tr>`;
+      }).join("") || "";
+      const fresh = data.filter((r) => r.status === (kind === "quotes" ? "new" : "open")).length;
+      const month = data.filter((r) => r.created_at >= since(30));
+      const replied = month.filter((r) => r.status === "replied").length;
+      if (kind === "enquiries") {
+        setStat(0, fresh, "Waiting for a reply");
+        setStat(1, replied, "Last 30 days");
+        setStat(2, month.length, "Received in the last 30 days");
+        $(".a-stat__label", statCards()[2]).textContent = "Received";
+        setStat(3, data.length, "All time");
+        $(".a-stat__label", statCards()[3]).textContent = "Total";
+      } else {
+        setStat(0, fresh, "Not yet quoted");
+        setStat(1, replied, "Last 30 days");
+        const top = (key) => Object.entries(data.reduce((m, r) => (r[key] ? ((m[r[key]] = (m[r[key]] || 0) + 1), m) : m), {})).sort((a, b) => b[1] - a[1])[0];
+        const tp = top("product"), tport = top("port");
+        setStat(2, tp ? tp[0] : "—", tp ? `${tp[1]} request${tp[1] === 1 ? "" : "s"}` : "No requests yet");
+        setStat(3, tport ? tport[0] : "—", tport ? `${tport[1]} request${tport[1] === 1 ? "" : "s"}` : "No requests yet");
+      }
+      // status filter options use the database's words
+      const sel = $(`[data-filter-status="${kind}"]`);
+      if (sel) sel.innerHTML = `<option value="">Status: All</option>` + (kind === "quotes" ? ["New", "Replied", "Closed"] : ["Open", "Replied", "Closed"]).map((s) => `<option>${s}</option>`).join("");
+      if (!data.length) $("[data-empty]", table.parentElement).textContent = "Nothing yet. Submissions from the website forms appear here.";
+    } catch (err) { fail(err, `Could not load ${kind}`); }
+    regions.forEach((r) => setLoading(r, false));
+    A.applyFilters(kind);
+  }
+
+  /* ---------- Activity (A8) + Dashboard (A5) ---------- */
+  const EVENT_BADGE = { Enquiry: "New", "Quote request": "New", "Product added": "Published", "Product updated": "Published", "Draft saved": "Draft", "Product deleted": "Closed" };
+
+  async function activityPage() {
+    const table = $("#activity");
+    if (!table) return;
+    const regions = [$(".a-stats"), table.closest(".a-table-card")];
+    regions.forEach((r) => setLoading(r, true));
+    $(".admin-sample")?.remove();
+    try {
+      const { data, error } = await sb.from("activity").select("*").order("created_at", { ascending: false }).limit(300);
+      if (error) throw error;
+      $("tbody", table).innerHTML = data.map((a) => `<tr data-type="${esc(a.event)}">
+        <td data-col="0"><strong style="font-weight:500">${esc(a.event)}</strong></td>
+        <td class="is-small" data-col="1"><span>${esc(a.detail || "—")}</span></td>
+        <td class="is-muted" data-col="2"><span>${esc(a.actor || "")}</span></td>
+        <td class="is-muted" data-col="3"><span>${ago(a.created_at)}</span></td>
+        <td data-col="4"><span class="a-badge a-badge--${(EVENT_BADGE[a.event] || "Draft").toLowerCase()}" data-status>${EVENT_BADGE[a.event] || "Info"}</span></td>
+      </tr>`).join("");
+      const today = data.filter((a) => a.created_at >= new Date(new Date().setHours(0, 0, 0, 0)).toISOString());
+      setStat(0, today.length, "Forms and admin changes");
+      setStat(1, today.filter((a) => /Enquiry|Quote/.test(a.event)).length, "Enquiries and quote requests today");
+      setStat(2, today.filter((a) => /Product|Draft/.test(a.event)).length, "Product changes today");
+      setStat(3, "—", "Comes from Google Analytics");
+      const types = [...new Set(data.map((a) => a.event))];
+      const sel = $('[data-filter-type="activity"]');
+      if (sel) sel.innerHTML = '<option value="">All events</option>' + types.map((t) => `<option>${esc(t)}</option>`).join("");
+    } catch (err) { fail(err, "Could not load activity"); }
+    regions.forEach((r) => setLoading(r, false));
+    A.applyFilters("activity");
+  }
+
+  async function dashboardPage() {
+    if (page !== "index.html") return;
+    const stats = $(".a-stats");
+    const recent = $('[aria-labelledby="recent-activity"]');
+    [stats, recent].forEach((r) => setLoading(r, true));
+    try {
+      const from = since(30);
+      const [enq, quo, act] = await Promise.all([
+        sb.from("enquiries").select("id", { count: "exact", head: true }).gte("created_at", from),
+        sb.from("quotes").select("id", { count: "exact", head: true }).gte("created_at", from),
+        sb.from("activity").select("*").order("created_at", { ascending: false }).limit(5),
+      ]);
+      if (enq.error) throw enq.error;
+      setStat(2, enq.count ?? 0, "From the contact form");
+      setStat(3, quo.count ?? 0, "From the quote form");
+      if (!act.error && recent) {
+        $(".a-activity", recent).innerHTML = act.data.length
+          ? act.data.map((a) => `<li><span class="a-activity__text"><span>${esc(a.event)}${a.detail ? ": " + esc(a.detail) : ""}</span><span class="a-activity__meta">${esc(a.actor || "")} · ${ago(a.created_at)}</span></span></li>`).join("")
+          : '<li><span class="a-activity__text"><span>No activity yet</span><span class="a-activity__meta">Form submissions and product changes appear here</span></span></li>';
+      }
+    } catch (err) { fail(err, "Could not load the dashboard"); }
+    [stats, recent].forEach((r) => setLoading(r, false));
+  }
+
+  /* ---------- Media library (A10) ---------- */
+  async function mediaPage() {
+    const grid = $("[data-media-grid]");
+    if (!grid) return;
+    setLoading(grid, true);
+    try {
+      const { data, error } = await sb.storage.from(BUCKET).list("", { limit: 200, sortBy: { column: "created_at", order: "desc" } });
+      if (error) throw error;
+      grid.querySelectorAll("[data-uploaded]").forEach((li) => li.remove());
+      grid.insertAdjacentHTML("afterbegin", data.filter((f) => f.id).map((f) => {
+        const url = sb.storage.from(BUCKET).getPublicUrl(f.name).data.publicUrl;
+        const kb = f.metadata && f.metadata.size ? `${Math.round(f.metadata.size / 1024)} KB` : "";
+        return `<li data-uploaded><figure class="a-media"><img src="${esc(url)}" alt="" loading="lazy"><figcaption><strong>${esc(f.name)}</strong><span>Uploaded ${fmtDate(f.created_at)}${kb ? " · " + kb : ""}</span></figcaption></figure></li>`;
+      }).join(""));
+    } catch (err) { fail(err, "Could not load photos"); }
+    setLoading(grid, false);
+    A.initPhotoLoading(grid);
+  }
+
+  A.hooks.uploadMedia = async (files) => {
+    if (!files.length) return;
+    const big = files.filter((f) => f.size > 2 * 1024 * 1024);
+    if (big.length) toast("Too large", `${big.map((f) => f.name).join(", ")} is over 2 MB and was skipped.`);
+    const ok = files.filter((f) => f.size <= 2 * 1024 * 1024);
+    try {
+      for (const f of ok) {
+        const ext = f.type === "image/png" ? "png" : "jpg";
+        const { error } = await sb.storage.from(BUCKET).upload(`${slugify(f.name.replace(/\.[^.]+$/, ""))}-${Date.now()}.${ext}`, f, { contentType: f.type, cacheControl: "31536000" });
+        if (error) throw error;
+      }
+      if (ok.length) toast(`${ok.length} photo${ok.length > 1 ? "s" : ""} uploaded`, "Use them when you add or edit a product.");
+    } catch (err) { fail(err, "Upload failed"); }
+    mediaPage();
+  };
+
+  /* ---------- Settings (A13) ---------- */
+  A.hooks.settings = async (form) => {
+    const card = $(".a-card", form);
+    setLoading(card, true);
+    try {
+      const { data, error } = await sb.from("settings").select("key, value").in("key", ["company", "tracking"]);
+      if (error) throw error;
+      const all = Object.assign({}, ...data.map((r) => r.value));
+      $$("[data-setting]", form).forEach((el) => {
+        const key = el.name || el.dataset.switch;
+        if (!(key in all)) return;
+        if (el.getAttribute("role") === "switch") el.setAttribute("aria-checked", String(all[key]));
+        else el.value = all[key];
+      });
+    } catch (err) { fail(err, "Could not load settings"); }
+    setLoading(card, false);
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const company = {}, tracking = {};
+      $$("[data-setting]", form).forEach((el) => {
+        const key = el.name || el.dataset.switch;
+        if (el.getAttribute("role") === "switch") tracking[key] = el.getAttribute("aria-checked") === "true";
+        else company[key] = el.value.trim();
+      });
+      const { error } = await sb.from("settings").upsert([{ key: "company", value: company }, { key: "tracking", value: tracking }]);
+      if (error) return fail(error, "Could not save settings");
+      toast("Settings saved", "Saved to the database.");
+    });
+  };
+
+  /* ---------- Start ---------- */
+  document.addEventListener("DOMContentLoaded", async () => {
+    try {
+      if (page === "login.html") return loginPage();
+      if (!(await guard())) return;
+      $(".admin-sample") && page === "index.html" && ($(".admin-sample").title = "Visitor figures and the traffic chart are sample data until Google Analytics is connected.");
+      await Promise.all([productsPage(), productForm(), categoriesPage(), salesPage("enquiries"), salesPage("quotes"), activityPage(), dashboardPage(), mediaPage()]);
+    } catch (err) { fail(err, "Could not connect to the database"); }
+  });
+})();

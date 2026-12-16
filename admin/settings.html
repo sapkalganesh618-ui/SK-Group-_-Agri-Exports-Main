@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Settings · SK Group admin</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0d2818">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/admin.css">
+  <script src="../assets/js/config.js"></script>
+  <script src="../assets/js/admin-boot.js"></script>
+  <script src="../assets/js/data.js" defer></script>
+  <script src="../assets/js/admin.js" defer></script>
+  <script src="../assets/js/admin-live.js" defer></script>
+</head>
+<body class="admin">
+  <a class="skip-link" href="#admin-main">Skip to content</a>
+  <div class="admin-shell" data-admin-shell>
+  <!-- Admin/Section/Sidebar · Theme=Dark -->
+  <aside class="admin-sidebar" id="admin-sidebar" aria-label="Admin">
+    <a class="admin-sidebar__logo" href="index.html" aria-label="SK Group admin home"><img src="../assets/img/brand/logo-horizontal-white.svg" alt="SK Group" width="132" height="35"></a>
+    <nav aria-label="Admin sections">
+      <ul>
+        <li><a class="admin-nav-item" href="index.html">Dashboard</a></li>
+        <li class="admin-sidebar__group">Insights</li>
+        <li><a class="admin-nav-item" href="traffic.html">Traffic</a></li>
+        <li><a class="admin-nav-item" href="regions.html">Regions</a></li>
+        <li><a class="admin-nav-item" href="activity.html">Activity</a></li>
+        <li class="admin-sidebar__group">Catalogue</li>
+        <li><a class="admin-nav-item" href="products.html">Products</a></li>
+        <li><a class="admin-nav-item" href="categories.html">Categories</a></li>
+        <li><a class="admin-nav-item" href="media.html">Media library</a></li>
+        <li class="admin-sidebar__group">Sales</li>
+        <li><a class="admin-nav-item" href="enquiries.html">Enquiries</a></li>
+        <li><a class="admin-nav-item" href="quotes.html">Quotes</a></li>
+        <li class="admin-sidebar__group">Site</li>
+        <li><a class="admin-nav-item" href="../index.html" target="_blank" rel="noopener">View website ↗</a></li>
+        <li><a class="admin-nav-item" href="settings.html" aria-current="page">Settings</a></li>
+      </ul>
+    </nav>
+    <div class="admin-sidebar__grow"></div>
+    <div class="admin-sidebar__user">
+      <span class="admin-avatar" aria-hidden="true">SK</span>
+      <span class="admin-sidebar__who"><strong>Admin</strong><span>contact@skgrouplimited.com</span></span>
+    </div>
+    <a class="admin-nav-item" href="login.html" data-logout>Log out</a>
+  </aside>
+
+    <div class="admin-main">
+    <header class="admin-topbar">
+      <button class="a-btn a-btn--outline a-btn--sm admin-topbar__menu" type="button" aria-controls="admin-sidebar" aria-expanded="false" data-admin-menu>Menu</button>
+      <form class="admin-topbar__search" role="search" action="products.html" data-admin-search>
+        <label class="sr-only" for="admin-search">Search products</label>
+        <input class="a-input" id="admin-search" name="q" type="search" placeholder="Search…  ⌘K" autocomplete="off">
+      </form>
+      <a class="a-btn a-btn--outline a-btn--sm" href="../index.html" target="_blank" rel="noopener">View site ↗</a>
+    </header>
+      <main class="admin-body" id="admin-main">
+      <div class="admin-title-row">
+        <div class="admin-title-row__text">
+          <div class="admin-title"><h1>Settings</h1></div>
+          <p class="admin-title-row__desc">Company details shown on the website and how visitor data is tracked.</p>
+        </div>
+        <div class="admin-title-row__actions"><button class="a-btn a-btn--default" type="submit" form="settings-form">Save changes</button></div>
+      </div>
+      <form class="a-form-col" id="settings-form" novalidate data-settings-form>
+        <section class="a-card" aria-labelledby="company-title">
+          <h2 class="a-card__title" id="company-title">Company details</h2>
+          <div class="a-fields">
+            <div class="a-field a-field--narrow"><label class="a-field__label" for="company">Company name</label><input class="a-input" id="company" name="company" type="text" value="SK Group" data-setting></div>
+            <div class="a-field a-field--narrow"><label class="a-field__label" for="email">Contact email</label><input class="a-input" id="email" name="email" type="email" value="contact@skgrouplimited.com" data-setting></div>
+            <div class="a-field a-field--narrow"><label class="a-field__label" for="phone_uk">Phone · UK</label><input class="a-input" id="phone_uk" name="phone_uk" type="tel" value="+44 7570294306" data-setting></div>
+            <div class="a-field a-field--narrow"><label class="a-field__label" for="phone_in">Phone · India</label><input class="a-input" id="phone_in" name="phone_in" type="tel" value="+91 9527897131" data-setting></div>
+            <div class="a-field a-field--narrow"><label class="a-field__label" for="office_uk">Office · UK</label><input class="a-input" id="office_uk" name="office_uk" type="text" value="Birmingham, UK" data-setting></div>
+            <div class="a-field a-field--narrow"><label class="a-field__label" for="office_in">Office · India</label><input class="a-input" id="office_in" name="office_in" type="text" value="Pune, India" data-setting></div>
+          </div>
+        </section>
+        <section class="a-card" aria-labelledby="tracking-title">
+          <h2 class="a-card__title" id="tracking-title">Analytics &amp; tracking</h2>
+          <div class="a-setting"><span class="a-setting__text"><span class="a-setting__label" id="track_views-l">Track page views</span><span class="a-setting__hint">Counts visits and pages read for the Dashboard and Traffic pages.</span></span><button class="a-switch" type="button" role="switch" aria-checked="true" aria-labelledby="track_views-l" data-switch="track_views" data-setting></button></div>
+          <div class="a-setting"><span class="a-setting__text"><span class="a-setting__label" id="track_regions-l">Track visitor regions</span><span class="a-setting__hint">Uses country from the visitor IP address, never the exact location.</span></span><button class="a-switch" type="button" role="switch" aria-checked="true" aria-labelledby="track_regions-l" data-switch="track_regions" data-setting></button></div>
+          <div class="a-setting"><span class="a-setting__text"><span class="a-setting__label" id="log_admin-l">Log admin activity</span><span class="a-setting__hint">Shows product and settings changes on the Activity page.</span></span><button class="a-switch" type="button" role="switch" aria-checked="true" aria-labelledby="log_admin-l" data-switch="log_admin" data-setting></button></div>
+          <div class="a-setting"><span class="a-setting__text"><span class="a-setting__label" id="cookie_banner-l">Cookie consent banner</span><span class="a-setting__hint">Ask visitors before analytics cookies are set.</span></span><button class="a-switch" type="button" role="switch" aria-checked="true" aria-labelledby="cookie_banner-l" data-switch="cookie_banner" data-setting></button></div>
+          <div class="a-setting"><span class="a-setting__text"><span class="a-setting__label" id="email_enquiries-l">Email me new enquiries</span><span class="a-setting__hint">Send each new enquiry and quote request to contact@skgrouplimited.com.</span></span><button class="a-switch" type="button" role="switch" aria-checked="true" aria-labelledby="email_enquiries-l" data-switch="email_enquiries" data-setting></button></div>
+        </section>
+      </form>
+      </main>
+    </div>
+  </div>
+  <div class="a-toast" role="status" aria-live="polite" hidden data-toast>
+    <span class="a-toast__dot" aria-hidden="true">✓</span>
+    <span class="a-toast__msg"><strong data-toast-title></strong><span data-toast-text></span></span>
+    <a class="a-btn a-btn--outline a-btn--sm" href="#" hidden data-toast-action>View</a>
+  </div>
+</body>
+</html>

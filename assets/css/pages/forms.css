@@ -1,0 +1,74 @@
+/* =========================================================
+   SK Group — Contact, Request a Quote, Thank You
+   Figma: 17 · Contact, 18 · Request a Quote, 19 · Thank You
+   ========================================================= */
+
+.form-split { display: grid; grid-template-columns: minmax(0, 800px) minmax(0, 420px); justify-content: space-between; gap: var(--grid-gap); align-items: start; }
+
+/* Contact form / Quote form card */
+.form-card {
+  display: flex; flex-direction: column; gap: var(--space-24);
+  padding: var(--space-48);
+  border-radius: var(--radius-panel);
+  background: var(--color-white);
+  border: 1px solid var(--border-default);
+}
+.form-card__step { color: var(--forest-800); }
+.form-card__divider { height: 0; border: 0; border-top: 1px solid var(--border-default); margin: var(--space-8) 0 0; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-24); }
+.form-submit { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-16); }
+.form-submit p { font-size: var(--body-sm-size); line-height: var(--body-sm-lh); color: var(--text-secondary); }
+.form-status { font-size: var(--body-sm-size); line-height: var(--body-sm-lh); color: #b91c1c; }
+.form-status:empty { display: none; }
+.hp-field { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+/* Contact details column */
+.contact-details { display: flex; flex-direction: column; }
+.quote-card {
+  display: flex; flex-direction: column; gap: var(--space-14); align-items: flex-start;
+  margin-top: var(--space-32);
+  padding: var(--space-32);
+  border-radius: var(--radius-panel);
+  background: var(--stone-100);
+}
+.quote-card p { color: var(--text-secondary); }
+
+/* Quote · What happens next */
+.next-card {
+  display: flex; flex-direction: column; gap: var(--space-24);
+  padding: var(--space-32);
+  border-radius: var(--radius-panel);
+  background: rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow: var(--shadow-glass);
+}
+.next-step { display: flex; gap: var(--space-16); color: var(--stone-700); }
+.next-step__num { flex: none; font-size: var(--mono-large-size); line-height: 26px; color: var(--forest-800); }
+.next-card__talk { display: flex; flex-direction: column; gap: var(--space-8); padding-top: var(--space-20); border-top: 1px solid var(--border-default); }
+.next-card__talk .t-label { color: var(--text-secondary); }
+.next-card__talk a { transition: color var(--duration) var(--ease); }
+.next-card__talk a:hover { color: var(--forest-800); text-decoration: underline; text-underline-offset: 3px; }
+.next-card__phone { font-size: var(--mono-large-size); line-height: var(--mono-large-lh); color: var(--forest-900); }
+.next-card__email { font-size: var(--mono-value-size); line-height: var(--mono-value-lh); color: var(--forest-800); }
+
+/* Web/Section/Hero · Thank You */
+.thanks { position: relative; overflow: hidden; background: var(--bg-hero); min-height: 815px; display: flex; align-items: center; padding-block: var(--space-80); }
+.thanks__inner { display: flex; flex-direction: column; align-items: center; gap: var(--space-28); text-align: center; max-width: 900px; margin-inline: auto; }
+.thanks__tick { display: grid; place-items: center; width: 88px; height: 88px; border-radius: 50%; background: var(--forest-800); color: var(--color-white); font-family: var(--font-display); font-size: 40px; line-height: 44px; }
+.thanks__inner .t-label { color: var(--forest-800); }
+.thanks__inner .t-lead { max-width: 620px; color: var(--text-secondary); }
+.thanks__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-12); }
+.thanks__fast { color: var(--stone-700); }
+.thanks__fast a:hover { color: var(--forest-800); }
+
+@media (max-width: 1024px) {
+  .form-split { grid-template-columns: 1fr; }
+  .thanks { min-height: 640px; }
+}
+@media (max-width: 640px) {
+  .form-card { padding: var(--space-24); }
+  .form-row { grid-template-columns: 1fr; }
+  .quote-card, .next-card { padding: var(--space-24); }
+  .thanks { min-height: 0; padding-block: var(--space-72); }
+}
+.next-card ol { display: flex; flex-direction: column; gap: var(--space-24); }

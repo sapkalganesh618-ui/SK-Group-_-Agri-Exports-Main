@@ -1,0 +1,12 @@
+/* =========================================================
+   SK Group — Terms & Conditions, Privacy Policy
+   Figma: 20 · Terms & Conditions, 21 · Privacy Policy
+   ========================================================= */
+
+.legal-nav ul { display: flex; flex-direction: column; gap: var(--space-14); }
+.legal-nav a { font-size: var(--body-md-size); line-height: 24px; font-weight: 500; color: var(--forest-900); transition: color var(--duration) var(--ease); }
+.legal-nav a:hover { color: var(--forest-800); text-decoration: underline; text-underline-offset: 4px; }
+.legal-nav a[aria-current="page"] { color: var(--forest-800); }
+.legal-nav__note { margin-top: var(--space-16); max-width: 280px; color: var(--text-secondary); }
+.legal-body { display: flex; flex-direction: column; gap: var(--space-40); }
+.legal-body > .t-lead { color: var(--stone-700); }

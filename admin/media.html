@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Media library · SK Group admin</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0d2818">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/admin.css">
+  <script src="../assets/js/config.js"></script>
+  <script src="../assets/js/admin-boot.js"></script>
+  <script src="../assets/js/data.js" defer></script>
+  <script src="../assets/js/admin.js" defer></script>
+  <script src="../assets/js/admin-live.js" defer></script>
+</head>
+<body class="admin">
+  <a class="skip-link" href="#admin-main">Skip to content</a>
+  <div class="admin-shell" data-admin-shell>
+  <!-- Admin/Section/Sidebar · Theme=Dark -->
+  <aside class="admin-sidebar" id="admin-sidebar" aria-label="Admin">
+    <a class="admin-sidebar__logo" href="index.html" aria-label="SK Group admin home"><img src="../assets/img/brand/logo-horizontal-white.svg" alt="SK Group" width="132" height="35"></a>
+    <nav aria-label="Admin sections">
+      <ul>
+        <li><a class="admin-nav-item" href="index.html">Dashboard</a></li>
+        <li class="admin-sidebar__group">Insights</li>
+        <li><a class="admin-nav-item" href="traffic.html">Traffic</a></li>
+        <li><a class="admin-nav-item" href="regions.html">Regions</a></li>
+        <li><a class="admin-nav-item" href="activity.html">Activity</a></li>
+        <li class="admin-sidebar__group">Catalogue</li>
+        <li><a class="admin-nav-item" href="products.html">Products</a></li>
+        <li><a class="admin-nav-item" href="categories.html">Categories</a></li>
+        <li><a class="admin-nav-item" href="media.html" aria-current="page">Media library</a></li>
+        <li class="admin-sidebar__group">Sales</li>
+        <li><a class="admin-nav-item" href="enquiries.html">Enquiries</a></li>
+        <li><a class="admin-nav-item" href="quotes.html">Quotes</a></li>
+        <li class="admin-sidebar__group">Site</li>
+        <li><a class="admin-nav-item" href="../index.html" target="_blank" rel="noopener">View website ↗</a></li>
+        <li><a class="admin-nav-item" href="settings.html">Settings</a></li>
+      </ul>
+    </nav>
+    <div class="admin-sidebar__grow"></div>
+    <div class="admin-sidebar__user">
+      <span class="admin-avatar" aria-hidden="true">SK</span>
+      <span class="admin-sidebar__who"><strong>Admin</strong><span>contact@skgrouplimited.com</span></span>
+    </div>
+    <a class="admin-nav-item" href="login.html" data-logout>Log out</a>
+  </aside>
+
+    <div class="admin-main">
+    <header class="admin-topbar">
+      <button class="a-btn a-btn--outline a-btn--sm admin-topbar__menu" type="button" aria-controls="admin-sidebar" aria-expanded="false" data-admin-menu>Menu</button>
+      <form class="admin-topbar__search" role="search" action="products.html" data-admin-search>
+        <label class="sr-only" for="admin-search">Search products</label>
+        <input class="a-input" id="admin-search" name="q" type="search" placeholder="Search…  ⌘K" autocomplete="off">
+      </form>
+      <a class="a-btn a-btn--outline a-btn--sm" href="../index.html" target="_blank" rel="noopener">View site ↗</a>
+    </header>
+      <main class="admin-body" id="admin-main">
+      <div class="admin-title-row">
+        <div class="admin-title-row__text">
+          <div class="admin-title"><h1>Media library</h1></div>
+          <p class="admin-title-row__desc">Photos used on product cards, category pages and the website.</p>
+        </div>
+        <div class="admin-title-row__actions"><label class="a-btn a-btn--default">Upload photos<input class="sr-only" type="file" accept="image/jpeg,image/png" multiple data-media-upload></label></div>
+      </div>
+      <ul class="a-media-grid" data-media-grid data-loadable>
+        <li><figure class="a-media"><img src="../assets/img/photos/about.jpg" alt="" loading="lazy"><figcaption><strong>about.jpg</strong><span>1536 × 1024 · 200 KB</span></figcaption></figure></li>
+        <li><figure class="a-media"><img src="../assets/img/photos/feed.jpg" alt="" loading="lazy"><figcaption><strong>feed.jpg</strong><span>1536 × 1024 · 329 KB</span></figcaption></figure></li>
+        <li><figure class="a-media"><img src="../assets/img/photos/grains.jpg" alt="" loading="lazy"><figcaption><strong>grains.jpg</strong><span>512 × 279 · 41 KB</span></figcaption></figure></li>
+        <li><figure class="a-media"><img src="../assets/img/photos/hero.jpg" alt="" loading="lazy"><figcaption><strong>hero.jpg</strong><span>1536 × 864 · 292 KB</span></figcaption></figure></li>
+        <li><figure class="a-media"><img src="../assets/img/photos/oilseeds.jpg" alt="" loading="lazy"><figcaption><strong>oilseeds.jpg</strong><span>512 × 279 · 50 KB</span></figcaption></figure></li>
+        <li><figure class="a-media"><img src="../assets/img/photos/process.jpg" alt="" loading="lazy"><figcaption><strong>process.jpg</strong><span>1536 × 1024 · 228 KB</span></figcaption></figure></li>
+        <li><figure class="a-media"><img src="../assets/img/photos/processed.jpg" alt="" loading="lazy"><figcaption><strong>processed.jpg</strong><span>1536 × 1024 · 242 KB</span></figcaption></figure></li>
+        <li><figure class="a-media"><img src="../assets/img/photos/produce.jpg" alt="" loading="lazy"><figcaption><strong>produce.jpg</strong><span>512 × 279 · 36 KB</span></figcaption></figure></li>
+        <li><figure class="a-media"><img src="../assets/img/photos/products-hero.jpg" alt="" loading="lazy"><figcaption><strong>products-hero.jpg</strong><span>1536 × 1024 · 318 KB</span></figcaption></figure></li>
+        <li><figure class="a-media"><img src="../assets/img/photos/pulses.jpg" alt="" loading="lazy"><figcaption><strong>pulses.jpg</strong><span>512 × 279 · 31 KB</span></figcaption></figure></li>
+        <li><figure class="a-media"><img src="../assets/img/photos/quality.jpg" alt="" loading="lazy"><figcaption><strong>quality.jpg</strong><span>1536 × 1024 · 226 KB</span></figcaption></figure></li>
+        <li><figure class="a-media"><img src="../assets/img/photos/seeds.jpg" alt="" loading="lazy"><figcaption><strong>seeds.jpg</strong><span>512 × 279 · 30 KB</span></figcaption></figure></li>
+        <li><figure class="a-media"><img src="../assets/img/photos/spices.jpg" alt="" loading="lazy"><figcaption><strong>spices.jpg</strong><span>1536 × 1024 · 448 KB</span></figcaption></figure></li>
+      </ul>
+      </main>
+    </div>
+  </div>
+  <div class="a-toast" role="status" aria-live="polite" hidden data-toast>
+    <span class="a-toast__dot" aria-hidden="true">✓</span>
+    <span class="a-toast__msg"><strong data-toast-title></strong><span data-toast-text></span></span>
+    <a class="a-btn a-btn--outline a-btn--sm" href="#" hidden data-toast-action>View</a>
+  </div>
+</body>
+</html>

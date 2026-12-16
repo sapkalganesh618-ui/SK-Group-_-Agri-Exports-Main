@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quotes · SK Group admin</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0d2818">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/admin.css">
+  <script src="../assets/js/config.js"></script>
+  <script src="../assets/js/admin-boot.js"></script>
+  <script src="../assets/js/data.js" defer></script>
+  <script src="../assets/js/admin.js" defer></script>
+  <script src="../assets/js/admin-live.js" defer></script>
+</head>
+<body class="admin">
+  <a class="skip-link" href="#admin-main">Skip to content</a>
+  <div class="admin-shell" data-admin-shell>
+  <!-- Admin/Section/Sidebar · Theme=Dark -->
+  <aside class="admin-sidebar" id="admin-sidebar" aria-label="Admin">
+    <a class="admin-sidebar__logo" href="index.html" aria-label="SK Group admin home"><img src="../assets/img/brand/logo-horizontal-white.svg" alt="SK Group" width="132" height="35"></a>
+    <nav aria-label="Admin sections">
+      <ul>
+        <li><a class="admin-nav-item" href="index.html">Dashboard</a></li>
+        <li class="admin-sidebar__group">Insights</li>
+        <li><a class="admin-nav-item" href="traffic.html">Traffic</a></li>
+        <li><a class="admin-nav-item" href="regions.html">Regions</a></li>
+        <li><a class="admin-nav-item" href="activity.html">Activity</a></li>
+        <li class="admin-sidebar__group">Catalogue</li>
+        <li><a class="admin-nav-item" href="products.html">Products</a></li>
+        <li><a class="admin-nav-item" href="categories.html">Categories</a></li>
+        <li><a class="admin-nav-item" href="media.html">Media library</a></li>
+        <li class="admin-sidebar__group">Sales</li>
+        <li><a class="admin-nav-item" href="enquiries.html">Enquiries</a></li>
+        <li><a class="admin-nav-item" href="quotes.html" aria-current="page">Quotes</a></li>
+        <li class="admin-sidebar__group">Site</li>
+        <li><a class="admin-nav-item" href="../index.html" target="_blank" rel="noopener">View website ↗</a></li>
+        <li><a class="admin-nav-item" href="settings.html">Settings</a></li>
+      </ul>
+    </nav>
+    <div class="admin-sidebar__grow"></div>
+    <div class="admin-sidebar__user">
+      <span class="admin-avatar" aria-hidden="true">SK</span>
+      <span class="admin-sidebar__who"><strong>Admin</strong><span>contact@skgrouplimited.com</span></span>
+    </div>
+    <a class="admin-nav-item" href="login.html" data-logout>Log out</a>
+  </aside>
+
+    <div class="admin-main">
+    <header class="admin-topbar">
+      <button class="a-btn a-btn--outline a-btn--sm admin-topbar__menu" type="button" aria-controls="admin-sidebar" aria-expanded="false" data-admin-menu>Menu</button>
+      <form class="admin-topbar__search" role="search" action="products.html" data-admin-search>
+        <label class="sr-only" for="admin-search">Search products</label>
+        <input class="a-input" id="admin-search" name="q" type="search" placeholder="Search…  ⌘K" autocomplete="off">
+      </form>
+      <a class="a-btn a-btn--outline a-btn--sm" href="../index.html" target="_blank" rel="noopener">View site ↗</a>
+    </header>
+      <main class="admin-body" id="admin-main">
+      <div class="admin-title-row">
+        <div class="admin-title-row__text">
+          <div class="admin-title"><h1>Quotes</h1><span class="admin-sample">Sample data</span></div>
+          <p class="admin-title-row__desc">Requests from the quote form, with product and destination port.</p>
+        </div>
+        <div class="admin-title-row__actions"><label class="sr-only" for="quotes-status">Status</label><select class="a-input" style="width:auto;min-height:32px" id="quotes-status" data-filter-status="quotes"><option value="">Status: All</option><option>New</option><option>Replied</option><option>Closed</option></select><button class="a-btn a-btn--outline a-btn--sm" type="button" data-export="quotes">Export CSV</button></div>
+      </div>
+      <div class="a-stats" data-loadable>
+        <div class="a-stat"><span class="a-stat__label">New</span><span class="a-stat__value">5</span><span class="a-stat__hint">Not yet quoted</span></div>
+        <div class="a-stat"><span class="a-stat__label">Quoted</span><span class="a-stat__value">16</span><span class="a-stat__hint">Last 30 days</span></div>
+        <div class="a-stat"><span class="a-stat__label">Top product</span><span class="a-stat__value">Soybean Meal (DOC)</span><span class="a-stat__hint">6 requests</span></div>
+        <div class="a-stat"><span class="a-stat__label">Top port</span><span class="a-stat__value">Jebel Ali</span><span class="a-stat__hint">4 requests</span></div>
+      </div>
+      <section class="a-table-card" data-loadable aria-label="quotes">
+        <div class="a-table-wrap">
+          <table class="a-table" id="quotes" data-table data-actions="replied,closed">
+            <thead><tr><th scope="col" data-col="0">Product</th><th scope="col" data-col="1">Destination port</th><th scope="col" class="is-muted" data-col="2">Country</th><th scope="col" class="is-muted" data-col="3">Received</th><th scope="col" data-col="4">Status</th><th class="is-menu" scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+            <tbody>
+            <tr data-status="New"><td data-col="0"><strong style="font-weight:500">Soybean Meal (DOC)</strong></td><td data-col="1"><span>Jebel Ali</span></td><td class="is-muted" data-col="2"><span>United Arab Emirates</span></td><td class="is-muted" data-col="3"><span>12 min ago</span></td><td data-col="4"><span class="a-badge a-badge--new" data-status>New</span></td><td class="is-menu"><button class="a-row-action" type="button" aria-label="Actions for Soybean Meal (DOC)" data-row-menu>···</button></td></tr>
+            <tr data-status="New"><td data-col="0"><strong style="font-weight:500">Yellow maize</strong></td><td data-col="1"><span>Mombasa</span></td><td class="is-muted" data-col="2"><span>Kenya</span></td><td class="is-muted" data-col="3"><span>7 h ago</span></td><td data-col="4"><span class="a-badge a-badge--new" data-status>New</span></td><td class="is-menu"><button class="a-row-action" type="button" aria-label="Actions for Yellow maize" data-row-menu>···</button></td></tr>
+            <tr data-status="Replied"><td data-col="0"><strong style="font-weight:500">Kabuli chickpeas</strong></td><td data-col="1"><span>Felixstowe</span></td><td class="is-muted" data-col="2"><span>United Kingdom</span></td><td class="is-muted" data-col="3"><span>1 day ago</span></td><td data-col="4"><span class="a-badge a-badge--replied" data-status>Replied</span></td><td class="is-menu"><button class="a-row-action" type="button" aria-label="Actions for Kabuli chickpeas" data-row-menu>···</button></td></tr>
+            <tr data-status="Replied"><td data-col="0"><strong style="font-weight:500">Red onion</strong></td><td data-col="1"><span>Port Klang</span></td><td class="is-muted" data-col="2"><span>Malaysia</span></td><td class="is-muted" data-col="3"><span>2 days ago</span></td><td data-col="4"><span class="a-badge a-badge--replied" data-status>Replied</span></td><td class="is-menu"><button class="a-row-action" type="button" aria-label="Actions for Red onion" data-row-menu>···</button></td></tr>
+            <tr data-status="Replied"><td data-col="0"><strong style="font-weight:500">Turmeric finger</strong></td><td data-col="1"><span>Hamburg</span></td><td class="is-muted" data-col="2"><span>Germany</span></td><td class="is-muted" data-col="3"><span>4 days ago</span></td><td data-col="4"><span class="a-badge a-badge--replied" data-status>Replied</span></td><td class="is-menu"><button class="a-row-action" type="button" aria-label="Actions for Turmeric finger" data-row-menu>···</button></td></tr>
+            <tr data-status="Closed"><td data-col="0"><strong style="font-weight:500">Groundnut kernels</strong></td><td data-col="1"><span>Jeddah</span></td><td class="is-muted" data-col="2"><span>Saudi Arabia</span></td><td class="is-muted" data-col="3"><span>6 days ago</span></td><td data-col="4"><span class="a-badge a-badge--closed" data-status>Closed</span></td><td class="is-menu"><button class="a-row-action" type="button" aria-label="Actions for Groundnut kernels" data-row-menu>···</button></td></tr>
+            </tbody>
+          </table>
+          <p class="a-empty" hidden data-empty>No rows match these filters.</p>
+        </div>
+      </section>
+      </main>
+    </div>
+  </div>
+  <div class="a-toast" role="status" aria-live="polite" hidden data-toast>
+    <span class="a-toast__dot" aria-hidden="true">✓</span>
+    <span class="a-toast__msg"><strong data-toast-title></strong><span data-toast-text></span></span>
+    <a class="a-btn a-btn--outline a-btn--sm" href="#" hidden data-toast-action>View</a>
+  </div>
+</body>
+</html>

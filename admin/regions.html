@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Regions · SK Group admin</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0d2818">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/admin.css">
+  <script src="../assets/js/config.js"></script>
+  <script src="../assets/js/admin-boot.js"></script>
+  <script src="../assets/js/data.js" defer></script>
+  <script src="../assets/js/admin.js" defer></script>
+  <script src="../assets/js/admin-live.js" defer></script>
+</head>
+<body class="admin">
+  <a class="skip-link" href="#admin-main">Skip to content</a>
+  <div class="admin-shell" data-admin-shell>
+  <!-- Admin/Section/Sidebar · Theme=Dark -->
+  <aside class="admin-sidebar" id="admin-sidebar" aria-label="Admin">
+    <a class="admin-sidebar__logo" href="index.html" aria-label="SK Group admin home"><img src="../assets/img/brand/logo-horizontal-white.svg" alt="SK Group" width="132" height="35"></a>
+    <nav aria-label="Admin sections">
+      <ul>
+        <li><a class="admin-nav-item" href="index.html">Dashboard</a></li>
+        <li class="admin-sidebar__group">Insights</li>
+        <li><a class="admin-nav-item" href="traffic.html">Traffic</a></li>
+        <li><a class="admin-nav-item" href="regions.html" aria-current="page">Regions</a></li>
+        <li><a class="admin-nav-item" href="activity.html">Activity</a></li>
+        <li class="admin-sidebar__group">Catalogue</li>
+        <li><a class="admin-nav-item" href="products.html">Products</a></li>
+        <li><a class="admin-nav-item" href="categories.html">Categories</a></li>
+        <li><a class="admin-nav-item" href="media.html">Media library</a></li>
+        <li class="admin-sidebar__group">Sales</li>
+        <li><a class="admin-nav-item" href="enquiries.html">Enquiries</a></li>
+        <li><a class="admin-nav-item" href="quotes.html">Quotes</a></li>
+        <li class="admin-sidebar__group">Site</li>
+        <li><a class="admin-nav-item" href="../index.html" target="_blank" rel="noopener">View website ↗</a></li>
+        <li><a class="admin-nav-item" href="settings.html">Settings</a></li>
+      </ul>
+    </nav>
+    <div class="admin-sidebar__grow"></div>
+    <div class="admin-sidebar__user">
+      <span class="admin-avatar" aria-hidden="true">SK</span>
+      <span class="admin-sidebar__who"><strong>Admin</strong><span>contact@skgrouplimited.com</span></span>
+    </div>
+    <a class="admin-nav-item" href="login.html" data-logout>Log out</a>
+  </aside>
+
+    <div class="admin-main">
+    <header class="admin-topbar">
+      <button class="a-btn a-btn--outline a-btn--sm admin-topbar__menu" type="button" aria-controls="admin-sidebar" aria-expanded="false" data-admin-menu>Menu</button>
+      <form class="admin-topbar__search" role="search" action="products.html" data-admin-search>
+        <label class="sr-only" for="admin-search">Search products</label>
+        <input class="a-input" id="admin-search" name="q" type="search" placeholder="Search…  ⌘K" autocomplete="off">
+      </form>
+      <a class="a-btn a-btn--outline a-btn--sm" href="../index.html" target="_blank" rel="noopener">View site ↗</a>
+    </header>
+      <main class="admin-body" id="admin-main">
+      <div class="admin-title-row">
+        <div class="admin-title-row__text">
+          <div class="admin-title"><h1>Regions</h1><span class="admin-sample">Sample data</span></div>
+          <p class="admin-title-row__desc">Visitors and enquiries by region and country.</p>
+        </div>
+        <div class="admin-title-row__actions"><label class="sr-only" for="range">Date range</label><select class="a-input a-btn--sm" id="range" style="width:auto" data-range><option>Last 30 days</option><option>Last 7 days</option><option>Last 90 days</option></select><button class="a-btn a-btn--outline a-btn--sm" type="button" data-export="top-countries">Export CSV</button></div>
+      </div>
+      <div class="a-stats" data-loadable>
+        <div class="a-stat"><span class="a-stat__label">Countries</span><span class="a-stat__value">24</span><span class="a-stat__hint">Visited in the last 30 days</span></div>
+        <div class="a-stat"><span class="a-stat__label">Top region</span><span class="a-stat__value">UK &amp; Europe</span><span class="a-stat__hint">42% of visitors</span></div>
+        <div class="a-stat"><span class="a-stat__label">New countries</span><span class="a-stat__value">3</span><span class="a-stat__hint">First visits this month</span></div>
+        <div class="a-stat"><span class="a-stat__label">Enquiries from abroad</span><span class="a-stat__value">92%</span><span class="a-stat__hint">Outside India</span></div>
+      </div>
+      <div class="a-row a-row--2">
+        <section class="a-card" aria-labelledby="visitors-by-region" data-loadable>
+          <div class="a-card__header"><h2 class="a-card__title" id="visitors-by-region">Visitors by region</h2></div>
+          <ul class="a-bars">
+            <li class="a-bar"><span class="a-bar__top"><span class="a-bar__label">United Kingdom &amp; Europe</span><span class="a-bar__value">42%</span></span><span class="a-bar__track"><span class="a-bar__fill" style="width:100%"></span></span></li>
+            <li class="a-bar"><span class="a-bar__top"><span class="a-bar__label">Middle East &amp; GCC</span><span class="a-bar__value">23%</span></span><span class="a-bar__track"><span class="a-bar__fill" style="width:55%"></span></span></li>
+            <li class="a-bar"><span class="a-bar__top"><span class="a-bar__label">South-East &amp; East Asia</span><span class="a-bar__value">17%</span></span><span class="a-bar__track"><span class="a-bar__fill" style="width:40%"></span></span></li>
+            <li class="a-bar"><span class="a-bar__top"><span class="a-bar__label">Africa</span><span class="a-bar__value">11%</span></span><span class="a-bar__track"><span class="a-bar__fill" style="width:26%"></span></span></li>
+            <li class="a-bar"><span class="a-bar__top"><span class="a-bar__label">Other regions</span><span class="a-bar__value">7%</span></span><span class="a-bar__track"><span class="a-bar__fill" style="width:17%"></span></span></li>
+          </ul>
+        </section>
+        <section class="a-card" aria-labelledby="enquiries-by-region" data-loadable>
+          <div class="a-card__header"><h2 class="a-card__title" id="enquiries-by-region">Enquiries by region</h2></div>
+          <ul class="a-bars">
+            <li class="a-bar"><span class="a-bar__top"><span class="a-bar__label">United Kingdom &amp; Europe</span><span class="a-bar__value">18</span></span><span class="a-bar__track"><span class="a-bar__fill" style="width:100%"></span></span></li>
+            <li class="a-bar"><span class="a-bar__top"><span class="a-bar__label">Middle East &amp; GCC</span><span class="a-bar__value">13</span></span><span class="a-bar__track"><span class="a-bar__fill" style="width:72%"></span></span></li>
+            <li class="a-bar"><span class="a-bar__top"><span class="a-bar__label">South-East &amp; East Asia</span><span class="a-bar__value">8</span></span><span class="a-bar__track"><span class="a-bar__fill" style="width:44%"></span></span></li>
+            <li class="a-bar"><span class="a-bar__top"><span class="a-bar__label">Africa</span><span class="a-bar__value">5</span></span><span class="a-bar__track"><span class="a-bar__fill" style="width:28%"></span></span></li>
+            <li class="a-bar"><span class="a-bar__top"><span class="a-bar__label">Other regions</span><span class="a-bar__value">2</span></span><span class="a-bar__track"><span class="a-bar__fill" style="width:11%"></span></span></li>
+          </ul>
+        </section>
+      </div>
+      <section class="a-table-card" data-loadable aria-labelledby="top-countries-title">
+        <h2 class="a-table-card__title" id="top-countries-title">Top countries</h2>
+        <div class="a-table-wrap">
+          <table class="a-table" id="top-countries" data-table>
+            <thead><tr><th scope="col" data-col="0">Country</th><th scope="col" class="is-muted" data-col="1">Region</th><th scope="col" class="is-num" data-col="2">Visitors</th><th scope="col" class="is-num" data-col="3">Enquiries</th></tr></thead>
+            <tbody>
+            <tr><td data-col="0"><span>United Kingdom</span></td><td class="is-muted" data-col="1"><span>United Kingdom &amp; Europe</span></td><td class="is-num" data-col="2"><span>3,920</span></td><td class="is-num" data-col="3"><span>14</span></td></tr>
+            <tr><td data-col="0"><span>United Arab Emirates</span></td><td class="is-muted" data-col="1"><span>Middle East &amp; GCC</span></td><td class="is-num" data-col="2"><span>1,610</span></td><td class="is-num" data-col="3"><span>8</span></td></tr>
+            <tr><td data-col="0"><span>Germany</span></td><td class="is-muted" data-col="1"><span>United Kingdom &amp; Europe</span></td><td class="is-num" data-col="2"><span>1,140</span></td><td class="is-num" data-col="3"><span>4</span></td></tr>
+            <tr><td data-col="0"><span>Saudi Arabia</span></td><td class="is-muted" data-col="1"><span>Middle East &amp; GCC</span></td><td class="is-num" data-col="2"><span>980</span></td><td class="is-num" data-col="3"><span>5</span></td></tr>
+            <tr><td data-col="0"><span>Malaysia</span></td><td class="is-muted" data-col="1"><span>South-East &amp; East Asia</span></td><td class="is-num" data-col="2"><span>860</span></td><td class="is-num" data-col="3"><span>3</span></td></tr>
+            <tr><td data-col="0"><span>Netherlands</span></td><td class="is-muted" data-col="1"><span>United Kingdom &amp; Europe</span></td><td class="is-num" data-col="2"><span>720</span></td><td class="is-num" data-col="3"><span>2</span></td></tr>
+            <tr><td data-col="0"><span>Vietnam</span></td><td class="is-muted" data-col="1"><span>South-East &amp; East Asia</span></td><td class="is-num" data-col="2"><span>640</span></td><td class="is-num" data-col="3"><span>2</span></td></tr>
+            <tr><td data-col="0"><span>Kenya</span></td><td class="is-muted" data-col="1"><span>Africa</span></td><td class="is-num" data-col="2"><span>520</span></td><td class="is-num" data-col="3"><span>3</span></td></tr>
+            </tbody>
+          </table>
+          <p class="a-empty" hidden data-empty>No rows match these filters.</p>
+        </div>
+      </section>
+      </main>
+    </div>
+  </div>
+  <div class="a-toast" role="status" aria-live="polite" hidden data-toast>
+    <span class="a-toast__dot" aria-hidden="true">✓</span>
+    <span class="a-toast__msg"><strong data-toast-title></strong><span data-toast-text></span></span>
+    <a class="a-btn a-btn--outline a-btn--sm" href="#" hidden data-toast-action>View</a>
+  </div>
+</body>
+</html>

@@ -1,0 +1,246 @@
+/* =========================================================
+   SK Group — Design tokens
+   Source: Figma "skgroup" → Design System variables
+   (Primitives, Semantic / Color, Semantic / Dimension, Brand, Typography)
+   ========================================================= */
+
+:root {
+  /* ---------- Primitives · colour ---------- */
+  --color-white: #ffffff;
+  --color-black: #000000;
+
+  --forest-50: #ebf3ed;
+  --forest-500: #4d7c5d;
+  --forest-600: #1b4d33;
+  --forest-700: #184c31;
+  --forest-750: #164a2d;
+  --forest-800: #133e26;
+  --forest-850: #103420;
+  --forest-900: #0d2818;
+  --forest-950: #022c22;
+
+  --emerald-50: #ecfdf5;
+  --emerald-100: #d1fae5;
+  --emerald-300: #6ee7b7;
+  --emerald-400: #34d399;
+  --emerald-500: #10b981;
+  --emerald-800: #065f46;
+
+  --stone-50: #fafaf9;
+  --stone-100: #f5f5f4;
+  --stone-200: #e7e5e4;
+  --stone-300: #d6d3d1;
+  --stone-400: #a8a29e;
+  --stone-500: #78716c;
+  --stone-600: #57534e;
+  --stone-700: #44403c;
+  --stone-800: #292524;
+  --stone-900: #1c1917;
+
+  --sand-50: #fbf9f4;
+  --sand-100: #f6f2eb;
+  --sand-200: #f2ede4;
+  --sand-300: #e5dfd5;
+
+  --amber-50: #fffbeb;
+  --amber-200: #fde68a;
+  --amber-500: #f59e0b;
+  --amber-800: #92400e;
+  --gold-500: #c59b27;
+
+  /* ---------- Brand ---------- */
+  --brand-forest: #062c13;
+  --brand-leaf: #285d18;
+  --brand-leaf-light: #7db548;
+  --brand-ink: #08242e;
+  --brand-paper: #e6e0d6;
+  --brand-paper-light: #f3efe8;
+
+  --brand-dark-bg: #0f1a14;
+  --brand-dark-header: #0a2213;
+  --brand-dark-surface: #16241c;
+  --brand-dark-raised: #1d3527;
+  --brand-dark-footer: #121f18;
+  --brand-dark-border: #2c3d33;
+  --brand-dark-icon-bg: #1f3328;
+  --brand-dark-icon: #b5db93;
+  --brand-dark-text: #e8e4da;
+  --brand-dark-heading: #f5f1e8;
+  --brand-dark-text-muted: #a9a498;
+  --brand-dark-accent: #9acd6b;
+  --brand-dark-on-accent: #062c13;
+  --brand-dark-canvas: #0a0f0c;
+
+  /* ---------- Semantic · colour (Light) ---------- */
+  --bg-page: var(--color-white);
+  --bg-section: var(--sand-50);       /* cream/50 */
+  --bg-section-alt: var(--sand-100);  /* cream/100 */
+  --bg-hero: #f4f6f1;                 /* sage/50 */
+  --bg-brand: var(--forest-800);
+  --bg-brand-deep: var(--forest-900);
+  --bg-inverse: var(--forest-900);
+
+  --text-heading: var(--forest-900);
+  --text-primary: var(--stone-900);
+  --text-body: var(--stone-700);
+  --text-secondary: var(--stone-600);
+  --text-tertiary: var(--stone-500);
+  --text-muted: var(--stone-400);
+  --text-brand: var(--forest-800);
+  --text-eyebrow: var(--forest-600);
+  --text-inverse: var(--color-white);
+
+  --border-default: var(--sand-300);
+  --border-strong: var(--stone-300);
+  --border-inverse: rgba(255, 255, 255, 0.2);
+
+  --focus-ring: var(--emerald-400);
+
+  /* Glass */
+  --glass-dark-fill: rgba(9, 24, 15, 0.62);
+  --glass-dark-border: rgba(255, 255, 255, 0.16);
+  --glass-fill: rgba(255, 255, 255, 0.62);
+  --glass-border: rgba(255, 255, 255, 0.75);
+  --glass-shadow: rgba(16, 51, 31, 0.08);
+
+  /* Gradients (from Figma fills) */
+  --gradient-brand: linear-gradient(110deg, #0b2416 0%, #10331f 55%, #164a2d 100%);
+  --gradient-hero:
+    linear-gradient(180deg, rgba(10, 15, 12, 0.35) 0%, rgba(10, 15, 12, 0.92) 100%),
+    linear-gradient(90deg, rgba(10, 15, 12, 0.55) 0%, rgba(10, 15, 12, 0.15) 100%);
+  --gradient-tile-scrim: linear-gradient(180deg, rgba(10, 15, 12, 0.05) 0%, rgba(10, 15, 12, 0.92) 100%);
+  --gradient-card-scrim: linear-gradient(90deg,
+      rgba(13, 40, 24, 0) 0%,
+      rgba(13, 40, 24, 0.1) 36%,
+      rgba(13, 40, 24, 0.72) 54%,
+      rgba(13, 40, 24, 0.9) 70%,
+      rgba(13, 40, 24, 0.94) 100%);
+
+  /* ---------- Spacing (space/*) ---------- */
+  --space-2: 2px;
+  --space-4: 4px;
+  --space-6: 6px;
+  --space-8: 8px;
+  --space-10: 10px;
+  --space-12: 12px;
+  --space-14: 14px;
+  --space-16: 16px;
+  --space-18: 18px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-28: 28px;
+  --space-32: 32px;
+  --space-36: 36px;
+  --space-40: 40px;
+  --space-48: 48px;
+  --space-56: 56px;
+  --space-64: 64px;
+  --space-72: 72px;
+  --space-80: 80px;
+  --space-88: 88px;
+  --space-96: 96px;
+  --space-112: 112px;
+  --space-120: 120px;
+  --space-128: 128px;
+  --space-140: 140px;
+  --space-160: 160px;
+
+  /* Web layout (web/*) */
+  --section-py: var(--space-140);
+  --section-px: var(--space-80);
+  --section-gap: var(--space-64);
+  --grid-gap: var(--space-40);
+  --grid-gap-sm: var(--space-32);
+  --content-width: 1280px;
+  --page-width: 1440px;
+  --nav-py: var(--space-18);
+  --field-height: 52px;
+
+  /* ---------- Radius ---------- */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-field: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;   /* radius/media */
+  --radius-panel: 20px;
+  --radius-2xl: 24px;
+  --radius-full: 9999px;
+
+  /* ---------- Typography ---------- */
+  --font-display: "Baskerville Old Face", "Libre Baskerville", Baskerville, "Times New Roman", serif;
+  --font-body: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+
+  /* Web/Display/* — size / line-height / letter-spacing */
+  --display-hero: 400 128px/118px var(--font-display);
+  --display-2xl-size: 96px;  --display-2xl-lh: 92px;  --display-2xl-ls: -2.5px;
+  --display-xl-size: 72px;   --display-xl-lh: 72px;   --display-xl-ls: -1.8px;
+  --display-lg-size: 56px;   --display-lg-lh: 58px;   --display-lg-ls: -1.2px;
+  --display-md-size: 40px;   --display-md-lh: 44px;   --display-md-ls: -0.6px;
+  --display-sm-size: 32px;   --display-sm-lh: 36px;   --display-sm-ls: -0.4px;
+
+  /* Web/Body/* */
+  --body-lead-size: 20px;  --body-lead-lh: 30px;  --body-lead-ls: -0.2px;
+  --body-lg-size: 18px;    --body-lg-lh: 28px;    --body-lg-ls: -0.1px;
+  --body-md-size: 16px;    --body-md-lh: 26px;
+  --body-sm-size: 14px;    --body-sm-lh: 22px;
+  --title-size: 24px;      --title-lh: 32px;      --title-ls: -0.4px;
+  --button-size: 15px;     --button-lh: 20px;
+  --mono-label-size: 12px; --mono-label-lh: 16px; --mono-label-ls: 1.4px;
+  --mono-value-size: 13px; --mono-value-lh: 20px;
+  --mono-large-size: 15px; --mono-large-lh: 22px;
+
+  /* ---------- Effects ---------- */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.1);
+  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1), 0 2px 4px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1), 0 4px 6px rgba(0, 0, 0, 0.1);
+  --shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.1), 0 8px 10px rgba(0, 0, 0, 0.1);
+  --shadow-glass: 0 12px 40px rgba(16, 51, 31, 0.08);
+  --shadow-media: 0 24px 64px rgba(0, 0, 0, 0.6);
+  --shadow-focus: 0 0 0 3px rgba(52, 211, 153, 0.55);
+  --blur-glass: 12px;
+  --blur-nav: 24px;
+
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --duration: 220ms;
+}
+
+/* Responsive scale for the layout + display tokens */
+@media (max-width: 1024px) {
+  :root {
+    --section-py: var(--space-96);
+    --section-px: var(--space-40);
+    --section-gap: var(--space-48);
+    --display-2xl-size: 72px; --display-2xl-lh: 72px; --display-2xl-ls: -1.8px;
+    --display-xl-size: 56px;  --display-xl-lh: 58px;  --display-xl-ls: -1.2px;
+    --display-lg-size: 44px;  --display-lg-lh: 48px;  --display-lg-ls: -0.8px;
+  }
+}
+
+@media (max-width: 640px) {
+  :root {
+    --section-py: var(--space-72);
+    --section-px: var(--space-20);
+    --section-gap: var(--space-40);
+    --grid-gap: var(--space-24);
+    --display-2xl-size: 48px; --display-2xl-lh: 50px; --display-2xl-ls: -1px;
+    --display-xl-size: 40px;  --display-xl-lh: 44px;  --display-xl-ls: -0.6px;
+    --display-lg-size: 36px;  --display-lg-lh: 40px;  --display-lg-ls: -0.5px;
+    --display-md-size: 32px;  --display-md-lh: 36px;
+    --display-sm-size: 26px;  --display-sm-lh: 30px;
+    --body-lead-size: 18px;   --body-lead-lh: 28px;
+  }
+}
+
+/* ---------- Web/Skeleton (Design System · Atoms · Skeleton) ----------
+   Phase B colour; the pulse fades it to Phase A (7 %) and back every 0.7 s. */
+:root {
+  --skeleton-light: rgba(16, 51, 31, 0.13);
+  --skeleton-dark: rgba(255, 255, 255, 0.13);
+  --skeleton-pulse: 700ms;
+}

@@ -1,0 +1,14 @@
+/* =========================================================
+   SK Group — FAQ
+   Figma: 16 · FAQ
+   ========================================================= */
+
+.faq-topics ul a { font-size: var(--body-md-size); line-height: 24px; font-weight: 500; color: var(--forest-900); transition: color var(--duration) var(--ease); }
+.faq-topics ul a:hover { color: var(--forest-800); text-decoration: underline; text-underline-offset: 4px; }
+.faq-topics ul { display: flex; flex-direction: column; gap: var(--space-14); }
+.faq-aside__help { display: flex; flex-direction: column; gap: var(--space-14); align-items: flex-start; margin-top: var(--space-24); }
+.faq-aside__help p { color: var(--text-secondary); }
+
+.faq-groups { display: flex; flex-direction: column; gap: var(--space-56); }
+.faq-group { scroll-margin-top: 120px; }
+.faq-group > .t-label { color: var(--forest-800); margin-bottom: var(--space-12); }

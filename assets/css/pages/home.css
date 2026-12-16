@@ -1,0 +1,73 @@
+/* =========================================================
+   SK Group — Home page sections
+   Figma: Website v2 (Redesign) → 01 · Home
+   Shared sections (Hero, Close, section shell) live in layout.css.
+   ========================================================= */
+
+/* ---------- Web/Section/Categories ---------- */
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--grid-gap-sm); }
+
+/* ---------- Web/Section/Featured ---------- */
+.bento { display: grid; grid-template-columns: 1fr 1fr; gap: var(--grid-gap); align-items: start; }
+.feature { display: flex; flex-direction: column; gap: var(--space-20); }
+.feature__photo { width: 100%; aspect-ratio: 620 / 460; object-fit: cover; border-radius: var(--radius-xl); }
+.feature__meta { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-16); }
+.feature__meta .t-label { color: var(--forest-800); }
+.feature__desc { color: var(--text-secondary); }
+.feature dl { margin-top: var(--space-4); }
+
+/* ---------- Web/Section/Process ---------- */
+.process__photo { width: 100%; height: 440px; object-fit: cover; border-radius: var(--radius-xl); }
+.steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--grid-gap-sm); }
+
+/* ---------- Web/Section/Quality ---------- */
+.quality .media-card { min-height: 884px; background-image: url("../../img/photos/quality.jpg"); }
+.quality__checks { display: flex; flex-direction: column; gap: var(--space-14); width: min(600px, 100%); }
+.quality__compliance { padding-top: var(--space-12); width: min(600px, 100%); }
+.quality__compliance > .t-label { color: var(--brand-dark-text-muted); display: block; margin-bottom: var(--space-12); }
+.quality .media-card__text { width: min(600px, 100%); }
+
+/* ---------- Web/Section/Ports & packing ---------- */
+.ports .geo-tr.geo--ring { right: -120px; }
+.ports .section__stack { gap: var(--space-48); }
+.ports__eyebrow { color: var(--forest-800); }
+.ports__list .t-display-xl { display: block; }
+.ports__list .is-accent { color: var(--forest-800); }
+.packs { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--grid-gap-sm); }
+
+/* ---------- Web/Section/About ---------- */
+.about .media-card { min-height: 654px; background-image: url("../../img/photos/about.jpg"); }
+.about .media-card__text p { color: var(--brand-dark-text-muted); }
+
+/* ---------- Web/Section/FAQ ---------- */
+.faq .geo-bl.geo--ring { bottom: -160px; }
+.faq .geo-bl.geo--dot { bottom: 36px; }
+.faq__split { display: grid; grid-template-columns: 440px 1fr; gap: var(--grid-gap); align-items: start; }
+.faq__left { display: flex; flex-direction: column; gap: var(--space-24); align-items: flex-start; }
+.faq__list { max-width: 760px; width: 100%; justify-self: end; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1024px) {
+  .tiles { grid-template-columns: repeat(2, 1fr); }
+  .bento { grid-template-columns: 1fr; }
+  .steps { grid-template-columns: repeat(3, 1fr); row-gap: var(--space-40); }
+  .packs { grid-template-columns: repeat(2, 1fr); row-gap: var(--space-32); }
+  .faq__split { grid-template-columns: 1fr; gap: var(--space-40); }
+  .faq__list { justify-self: stretch; max-width: none; }
+  .quality .media-card, .about .media-card { min-height: 0; }
+  .process__photo { height: 340px; }
+}
+
+@media (max-width: 768px) {
+  .steps { grid-template-columns: 1fr 1fr; }
+  .process__photo { height: 260px; }
+}
+
+@media (max-width: 640px) {
+  .tiles { gap: var(--space-16); }
+  .tile__text { left: var(--space-12); right: var(--space-12); bottom: var(--space-12); padding: var(--space-12) var(--space-14); }
+  .tile__name { font-size: 22px; line-height: 26px; }
+  .tile .icon-btn { width: 34px; height: 34px; top: var(--space-12); right: var(--space-12); }
+  .steps { grid-template-columns: 1fr; }
+  .packs { grid-template-columns: 1fr 1fr; }
+}

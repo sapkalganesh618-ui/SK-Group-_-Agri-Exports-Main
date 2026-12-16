@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Add product · SK Group admin</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0d2818">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/admin.css">
+  <script src="../assets/js/config.js"></script>
+  <script src="../assets/js/admin-boot.js"></script>
+  <script src="../assets/js/data.js" defer></script>
+  <script src="../assets/js/admin.js" defer></script>
+  <script src="../assets/js/admin-live.js" defer></script>
+</head>
+<body class="admin">
+  <a class="skip-link" href="#admin-main">Skip to content</a>
+  <div class="admin-shell" data-admin-shell>
+  <!-- Admin/Section/Sidebar · Theme=Dark -->
+  <aside class="admin-sidebar" id="admin-sidebar" aria-label="Admin">
+    <a class="admin-sidebar__logo" href="index.html" aria-label="SK Group admin home"><img src="../assets/img/brand/logo-horizontal-white.svg" alt="SK Group" width="132" height="35"></a>
+    <nav aria-label="Admin sections">
+      <ul>
+        <li><a class="admin-nav-item" href="index.html">Dashboard</a></li>
+        <li class="admin-sidebar__group">Insights</li>
+        <li><a class="admin-nav-item" href="traffic.html">Traffic</a></li>
+        <li><a class="admin-nav-item" href="regions.html">Regions</a></li>
+        <li><a class="admin-nav-item" href="activity.html">Activity</a></li>
+        <li class="admin-sidebar__group">Catalogue</li>
+        <li><a class="admin-nav-item" href="products.html" aria-current="page">Products</a></li>
+        <li><a class="admin-nav-item" href="categories.html">Categories</a></li>
+        <li><a class="admin-nav-item" href="media.html">Media library</a></li>
+        <li class="admin-sidebar__group">Sales</li>
+        <li><a class="admin-nav-item" href="enquiries.html">Enquiries</a></li>
+        <li><a class="admin-nav-item" href="quotes.html">Quotes</a></li>
+        <li class="admin-sidebar__group">Site</li>
+        <li><a class="admin-nav-item" href="../index.html" target="_blank" rel="noopener">View website ↗</a></li>
+        <li><a class="admin-nav-item" href="settings.html">Settings</a></li>
+      </ul>
+    </nav>
+    <div class="admin-sidebar__grow"></div>
+    <div class="admin-sidebar__user">
+      <span class="admin-avatar" aria-hidden="true">SK</span>
+      <span class="admin-sidebar__who"><strong>Admin</strong><span>contact@skgrouplimited.com</span></span>
+    </div>
+    <a class="admin-nav-item" href="login.html" data-logout>Log out</a>
+  </aside>
+
+    <div class="admin-main">
+    <header class="admin-topbar">
+      <button class="a-btn a-btn--outline a-btn--sm admin-topbar__menu" type="button" aria-controls="admin-sidebar" aria-expanded="false" data-admin-menu>Menu</button>
+      <form class="admin-topbar__search" role="search" action="products.html" data-admin-search>
+        <label class="sr-only" for="admin-search">Search products</label>
+        <input class="a-input" id="admin-search" name="q" type="search" placeholder="Search…  ⌘K" autocomplete="off">
+      </form>
+      <a class="a-btn a-btn--outline a-btn--sm" href="../index.html" target="_blank" rel="noopener">View site ↗</a>
+    </header>
+      <main class="admin-body" id="admin-main">
+      <div class="admin-title-row">
+        <div class="admin-title-row__text">
+          <div class="admin-title"><h1>Add product</h1></div>
+          <p class="admin-title-row__desc">New products appear in the catalogue as soon as they are published.</p>
+        </div>
+        <div class="admin-title-row__actions"><a class="a-link a-link--muted" href="products.html">← Back to products</a></div>
+      </div>
+      <form class="a-form-cols" novalidate data-product-form>
+        <div class="a-form-col">
+          <section class="a-card" aria-labelledby="basic-title">
+            <div class="a-card__titles"><h2 class="a-card__title a-card__title--sm" id="basic-title">Basic information</h2><p class="a-card__sub">Shown on the product card and the category page.</p></div>
+            <div class="a-field a-field--narrow"><label class="a-field__label" for="p-name">Product name *</label><input class="a-input" id="p-name" name="name" required placeholder="e.g. Kabuli Chickpeas 12 mm" data-preview-input><p class="a-field__error" id="p-name-error"></p></div>
+            <div class="a-field a-field--narrow"><label class="a-field__label" for="p-cat">Category *</label><select class="a-input" id="p-cat" name="category" required data-preview-input><option value="">Select a category</option><option>Grains & Cereals</option><option>Pulses & Lentils</option><option>Oilseeds</option><option>Spices</option><option>Fresh Vegetables & Fruits</option><option>Seeds for Sowing</option><option>Animal Feed</option><option>Processed & Value-Added</option></select><p class="a-field__error" id="p-cat-error"></p></div>
+            <div class="a-field"><label class="a-field__label" for="p-desc">Short description * <span class="a-field__hint" data-count>0 / 120</span></label><textarea class="a-input" id="p-desc" name="description" required maxlength="120" placeholder="e.g. Bold Kabuli chickpeas, sortex-cleaned and size-graded." data-preview-input></textarea><p class="a-field__hint">Shown on the product card. Up to 120 characters.</p><p class="a-field__error" id="p-desc-error"></p></div>
+          </section>
+          <section class="a-card" aria-labelledby="spec-title">
+            <div class="a-card__titles"><h2 class="a-card__title a-card__title--sm" id="spec-title">Specifications</h2><p class="a-card__sub">Up to three rows appear on the card, for example Types, Packing, Harvest.</p></div>
+            <div class="a-form-col" style="gap:12px" data-spec-list>
+            <div class="a-spec-row" data-spec-row>
+              <div class="a-field"><label class="a-field__label">Label</label><input class="a-input" name="spec_label" value="Size" placeholder="e.g. Packing" data-preview-input></div>
+              <div class="a-field"><label class="a-field__label">Value</label><input class="a-input" name="spec_value" value="" placeholder="e.g. Bags" data-preview-input></div>
+              <button class="a-icon-btn" type="button" aria-label="Remove this row" data-spec-remove>✕</button>
+            </div>
+            <div class="a-spec-row" data-spec-row>
+              <div class="a-field"><label class="a-field__label">Label</label><input class="a-input" name="spec_label" value="Packing" placeholder="e.g. Packing" data-preview-input></div>
+              <div class="a-field"><label class="a-field__label">Value</label><input class="a-input" name="spec_value" value="" placeholder="e.g. Bags" data-preview-input></div>
+              <button class="a-icon-btn" type="button" aria-label="Remove this row" data-spec-remove>✕</button>
+            </div>
+            <div class="a-spec-row" data-spec-row>
+              <div class="a-field"><label class="a-field__label">Label</label><input class="a-input" name="spec_label" value="Harvest" placeholder="e.g. Packing" data-preview-input></div>
+              <div class="a-field"><label class="a-field__label">Value</label><input class="a-input" name="spec_value" value="" placeholder="e.g. Bags" data-preview-input></div>
+              <button class="a-icon-btn" type="button" aria-label="Remove this row" data-spec-remove>✕</button>
+            </div>
+            </div>
+            <div><button class="a-btn a-btn--outline" type="button" data-spec-add>+ Add row</button></div>
+          </section>
+          <section class="a-card" aria-labelledby="photo-title">
+            <div class="a-card__titles"><h2 class="a-card__title a-card__title--sm" id="photo-title">Photo</h2><p class="a-card__sub">JPG or PNG, 1200 × 800 px recommended, up to 2 MB.</p></div>
+            <label class="a-dropzone" data-dropzone>
+              <input class="sr-only" type="file" accept="image/jpeg,image/png" data-photo-input>
+              <strong>Drag a photo here, or <u>browse</u></strong>
+              <span>The photo is cropped to 3 : 2 on the site.</span>
+            </label>
+            <div class="a-file" hidden data-photo-file><img alt="" data-photo-thumb><span data-photo-name></span><button class="a-link a-link--danger" type="button" data-photo-remove>Remove</button></div>
+            <p class="a-field__error" data-photo-error></p>
+          </section>
+        </div>
+        <div class="a-form-col a-form-col--side">
+          <section class="a-card" aria-labelledby="publish-title">
+            <h2 class="a-card__title a-card__title--sm" id="publish-title">Publish</h2>
+            <div class="a-setting"><span class="a-setting__text"><span class="a-setting__label" id="sw-show">Show on website</span><span class="a-setting__hint">Visible in the catalogue</span></span><button class="a-switch" type="button" role="switch" aria-checked="true" aria-labelledby="sw-show" data-switch="published"></button></div>
+            <div class="a-setting"><span class="a-setting__text"><span class="a-setting__label" id="sw-feat">Feature on home page</span><span class="a-setting__hint">Adds it to “Export ready”</span></span><button class="a-switch" type="button" role="switch" aria-checked="false" aria-labelledby="sw-feat" data-switch="featured"></button></div>
+            <button class="a-btn a-btn--default a-btn--block" type="submit" value="publish">Save &amp; publish</button>
+            <button class="a-btn a-btn--outline a-btn--block" type="submit" value="draft" formnovalidate>Save as draft</button>
+            <a class="a-btn a-btn--ghost a-btn--block" href="products.html">Cancel</a>
+          </section>
+          <p class="a-preview-label">Live preview: how the card appears on the site</p>
+          <article class="a-preview" aria-label="Card preview" data-loadable>
+            <div class="a-preview__media"><img src="../assets/img/photos/pulses.jpg" alt="" data-preview-img></div>
+            <div class="a-preview__body">
+              <h3 class="a-preview__name" data-preview-name>Product name</h3>
+              <p class="a-preview__desc" data-preview-desc>Short description</p>
+              <dl class="a-preview__specs" data-preview-specs></dl>
+              <span class="a-preview__link">Request a quote →</span>
+            </div>
+          </article>
+        </div>
+      </form>
+      </main>
+    </div>
+  </div>
+  <div class="a-toast" role="status" aria-live="polite" hidden data-toast>
+    <span class="a-toast__dot" aria-hidden="true">✓</span>
+    <span class="a-toast__msg"><strong data-toast-title></strong><span data-toast-text></span></span>
+    <a class="a-btn a-btn--outline a-btn--sm" href="#" hidden data-toast-action>View</a>
+  </div>
+</body>
+</html>

@@ -1,0 +1,19 @@
+/* =========================================================
+   SK Group — Services pages
+   Figma: 11 · Export Process, 12 · Quality & Certifications,
+          13 · Packing & Logistics, 14 · Export Markets
+   ========================================================= */
+
+.process-steps { display: flex; flex-direction: column; }
+.process-steps > li:last-child .process-step { border-bottom: 1px solid var(--border-default); }
+
+.terms-cols .list-col h3, .shipping .list-col h3 { color: var(--forest-900); }
+.shipping__text { display: flex; flex-direction: column; gap: var(--space-32); }
+
+.regions__note { font-size: var(--mono-value-size); line-height: var(--mono-value-lh); color: var(--text-secondary); max-width: 326px; }
+
+.uk-desk__text { display: flex; flex-direction: column; gap: var(--space-24); align-items: flex-start; }
+.uk-desk__text .t-label { color: var(--forest-800); }
+.uk-desk__text .t-lead { max-width: 560px; }
+.uk-desk__phones { font-size: var(--mono-large-size); line-height: var(--mono-large-lh); color: var(--stone-700); }
+.uk-desk__phones a:hover { color: var(--forest-900); text-decoration: underline; text-underline-offset: 3px; }

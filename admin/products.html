@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Products · SK Group admin</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0d2818">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/admin.css">
+  <script src="../assets/js/config.js"></script>
+  <script src="../assets/js/admin-boot.js"></script>
+  <script src="../assets/js/data.js" defer></script>
+  <script src="../assets/js/admin.js" defer></script>
+  <script src="../assets/js/admin-live.js" defer></script>
+</head>
+<body class="admin">
+  <a class="skip-link" href="#admin-main">Skip to content</a>
+  <div class="admin-shell" data-admin-shell>
+  <!-- Admin/Section/Sidebar · Theme=Dark -->
+  <aside class="admin-sidebar" id="admin-sidebar" aria-label="Admin">
+    <a class="admin-sidebar__logo" href="index.html" aria-label="SK Group admin home"><img src="../assets/img/brand/logo-horizontal-white.svg" alt="SK Group" width="132" height="35"></a>
+    <nav aria-label="Admin sections">
+      <ul>
+        <li><a class="admin-nav-item" href="index.html">Dashboard</a></li>
+        <li class="admin-sidebar__group">Insights</li>
+        <li><a class="admin-nav-item" href="traffic.html">Traffic</a></li>
+        <li><a class="admin-nav-item" href="regions.html">Regions</a></li>
+        <li><a class="admin-nav-item" href="activity.html">Activity</a></li>
+        <li class="admin-sidebar__group">Catalogue</li>
+        <li><a class="admin-nav-item" href="products.html" aria-current="page">Products</a></li>
+        <li><a class="admin-nav-item" href="categories.html">Categories</a></li>
+        <li><a class="admin-nav-item" href="media.html">Media library</a></li>
+        <li class="admin-sidebar__group">Sales</li>
+        <li><a class="admin-nav-item" href="enquiries.html">Enquiries</a></li>
+        <li><a class="admin-nav-item" href="quotes.html">Quotes</a></li>
+        <li class="admin-sidebar__group">Site</li>
+        <li><a class="admin-nav-item" href="../index.html" target="_blank" rel="noopener">View website ↗</a></li>
+        <li><a class="admin-nav-item" href="settings.html">Settings</a></li>
+      </ul>
+    </nav>
+    <div class="admin-sidebar__grow"></div>
+    <div class="admin-sidebar__user">
+      <span class="admin-avatar" aria-hidden="true">SK</span>
+      <span class="admin-sidebar__who"><strong>Admin</strong><span>contact@skgrouplimited.com</span></span>
+    </div>
+    <a class="admin-nav-item" href="login.html" data-logout>Log out</a>
+  </aside>
+
+    <div class="admin-main">
+    <header class="admin-topbar">
+      <button class="a-btn a-btn--outline a-btn--sm admin-topbar__menu" type="button" aria-controls="admin-sidebar" aria-expanded="false" data-admin-menu>Menu</button>
+      <form class="admin-topbar__search" role="search" action="products.html" data-admin-search>
+        <label class="sr-only" for="admin-search">Search products</label>
+        <input class="a-input" id="admin-search" name="q" type="search" placeholder="Search…  ⌘K" autocomplete="off">
+      </form>
+      <a class="a-btn a-btn--outline a-btn--sm" href="../index.html" target="_blank" rel="noopener">View site ↗</a>
+    </header>
+      <main class="admin-body" id="admin-main">
+      <div class="admin-title-row">
+        <div class="admin-title-row__text">
+          <div class="admin-title"><h1>Products</h1></div>
+          <p class="admin-title-row__desc">Add, edit and publish the products shown in the website catalogue.</p>
+        </div>
+        <div class="admin-title-row__actions"><a class="a-btn a-btn--default" href="product-new.html">+ Add product</a></div>
+      </div>
+      <div class="a-stats" data-loadable>
+        <div class="a-stat"><span class="a-stat__label">Products</span><span class="a-stat__value" data-stat="products">44</span><span class="a-stat__hint">Across 8 categories</span></div>
+        <div class="a-stat"><span class="a-stat__label">Categories</span><span class="a-stat__value">8</span><span class="a-stat__hint">Grains to processed goods</span></div>
+        <div class="a-stat"><span class="a-stat__label">Published</span><span class="a-stat__value" data-stat="published">44</span><span class="a-stat__hint">Live on skgrouplimited.com</span></div>
+        <div class="a-stat"><span class="a-stat__label">Drafts</span><span class="a-stat__value" data-stat="drafts">0</span><span class="a-stat__hint">Not shown on the site</span></div>
+      </div>
+      <div class="a-toolbar">
+        <div class="a-toolbar__filters">
+          <label class="sr-only" for="filter-q">Filter products</label><input class="a-input" id="filter-q" type="search" placeholder="Filter products…" data-filter-q="products">
+          <label class="sr-only" for="filter-cat">Category</label><select class="a-input" id="filter-cat" data-filter-cat="products"><option value="">Category: All</option><option>Grains & Cereals</option><option>Pulses & Lentils</option><option>Oilseeds</option><option>Spices</option><option>Fresh Vegetables & Fruits</option><option>Seeds for Sowing</option><option>Animal Feed</option><option>Processed & Value-Added</option></select>
+          <label class="sr-only" for="filter-status">Status</label><select class="a-input" id="filter-status" data-filter-status="products"><option value="">Status: All</option><option>Published</option><option>Draft</option></select>
+        </div>
+        <div class="a-popover-wrap">
+          <button class="a-btn a-btn--outline" type="button" aria-expanded="false" aria-controls="cols-menu" data-columns-toggle>Columns ⌄</button>
+          <div class="a-popover" id="cols-menu" hidden data-columns="products">
+            <label><input class="a-check" type="checkbox" checked data-col-toggle="1"> Category</label>
+            <label><input class="a-check" type="checkbox" checked data-col-toggle="2"> Key specs</label>
+            <label><input class="a-check" type="checkbox" checked data-col-toggle="3"> Status</label>
+            <label><input class="a-check" type="checkbox" checked data-col-toggle="4"> Updated</label>
+          </div>
+        </div>
+      </div>
+      <section class="a-table-card" data-loadable aria-label="products">
+        <div class="a-table-wrap">
+          <table class="a-table" id="products" data-table data-filterable data-actions="view,remove">
+            <thead><tr><th class="is-check" scope="col"><input class="a-check" type="checkbox" aria-label="Select all rows" data-select-all></th><th scope="col" data-col="0">Product</th><th scope="col" data-col="1">Category</th><th scope="col" data-col="2">Key specs</th><th scope="col" data-col="3">Status</th><th scope="col" data-col="4">Updated</th><th class="is-menu" scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+            <tbody>
+            <tr data-name="Soybean" data-cat="Oilseeds" data-status="Published" data-href="../products/oilseeds.html"><td class="is-check"><input class="a-check" type="checkbox" aria-label="Select Soybean" data-select-row></td><td data-col="0"><span class="a-product-cell"><img src="../assets/img/photos/oilseeds.jpg" alt="" width="40" height="40"><span>Soybean</span></span></td><td data-col="1"><span>Oilseeds</span></td><td data-col="2"><span class="is-small">Food · Feed · PP · Jumbo</span></td><td data-col="3"><span class="a-badge a-badge--published" data-status>Published</span></td><td data-col="4"><span class="is-muted">2 Dec 2026</span></td><td class="is-menu"><button class="a-row-action" type="button" aria-label="Actions for Soybean" data-row-menu>···</button></td></tr>
+            <tr data-name="Chickpeas" data-cat="Pulses & Lentils" data-status="Published" data-href="../products/pulses-lentils.html"><td class="is-check"><input class="a-check" type="checkbox" aria-label="Select Chickpeas" data-select-row></td><td data-col="0"><span class="a-product-cell"><img src="../assets/img/photos/pulses.jpg" alt="" width="40" height="40"><span>Chickpeas</span></span></td><td data-col="1"><span>Pulses &amp; Lentils</span></td><td data-col="2"><span class="is-small">Kabuli · Desi</span></td><td data-col="3"><span class="a-badge a-badge--published" data-status>Published</span></td><td data-col="4"><span class="is-muted">2 Dec 2026</span></td><td class="is-menu"><button class="a-row-action" type="button" aria-label="Actions for Chickpeas" data-row-menu>···</button></td></tr>
+            <tr data-name="Onion" data-cat="Fresh Vegetables & Fruits" data-status="Published" data-href="../products/fresh-produce.html"><td class="is-check"><input class="a-check" type="checkbox" aria-label="Select Onion" data-select-row></td><td data-col="0"><span class="a-product-cell"><img src="../assets/img/photos/produce.jpg" alt="" width="40" height="40"><span>Onion</span></span></td><td data-col="1"><span>Fresh Vegetables &amp; Fruits</span></td><td data-col="2"><span class="is-small">Red · White · Mesh · Jumbo</span></td><td data-col="3"><span class="a-badge a-badge--published" data-status>Published</span></td><td data-col="4"><span class="is-muted">2 Dec 2026</span></td><td class="is-menu"><button class="a-row-action" type="button" aria-label="Actions for Onion" data-row-menu>···</button></td></tr>
+            <tr data-name="Onion Seeds" data-cat="Seeds for Sowing" data-status="Published" data-href="../products/seeds.html"><td class="is-check"><input class="a-check" type="checkbox" aria-label="Select Onion Seeds" data-select-row></td><td data-col="0"><span class="a-product-cell"><img src="../assets/img/photos/seeds.jpg" alt="" width="40" height="40"><span>Onion Seeds</span></span></td><td data-col="1"><span>Seeds for Sowing</span></td><td data-col="2"><span class="is-small">Germination tested · Retail · Bulk</span></td><td data-col="3"><span class="a-badge a-badge--published" data-status>Published</span></td><td data-col="4"><span class="is-muted">2 Dec 2026</span></td><td class="is-menu"><button class="a-row-action" type="button" aria-label="Actions for Onion Seeds" data-row-menu>···</button></td></tr>
+            <tr data-name="Corn (Maize)" data-cat="Grains & Cereals" data-status="Published" data-href="../products/grains-cereals.html"><td class="is-check"><input class="a-check" type="checkbox" aria-label="Select Corn (Maize)" data-select-row></td><td data-col="0"><span class="a-product-cell"><img src="../assets/img/photos/grains.jpg" alt="" width="40" height="40"><span>Corn (Maize)</span></span></td><td data-col="1"><span>Grains &amp; Cereals</span></td><td data-col="2"><span class="is-small">Feed · Milling · PP bags</span></td><td data-col="3"><span class="a-badge a-badge--published" data-status>Published</span></td><td data-col="4"><span class="is-muted">2 Dec 2026</span></td><td class="is-menu"><button class="a-row-action" type="button" aria-label="Actions for Corn (Maize)" data-row-menu>···</button></td></tr>
+            <tr data-name="Soybean Meal (DOC)" data-cat="Animal Feed" data-status="Published" data-href="../products/animal-feed.html"><td class="is-check"><input class="a-check" type="checkbox" aria-label="Select Soybean Meal (DOC)" data-select-row></td><td data-col="0"><span class="a-product-cell"><img src="../assets/img/photos/feed.jpg" alt="" width="40" height="40"><span>Soybean Meal (DOC)</span></span></td><td data-col="1"><span>Animal Feed</span></td><td data-col="2"><span class="is-small">Protein 46–48% · PP bags</span></td><td data-col="3"><span class="a-badge a-badge--published" data-status>Published</span></td><td data-col="4"><span class="is-muted">2 Dec 2026</span></td><td class="is-menu"><button class="a-row-action" type="button" aria-label="Actions for Soybean Meal (DOC)" data-row-menu>···</button></td></tr>
+            <tr data-name="Turmeric" data-cat="Spices" data-status="Published" data-href="../products/spices.html"><td class="is-check"><input class="a-check" type="checkbox" aria-label="Select Turmeric" data-select-row></td><td data-col="0"><span class="a-product-cell"><img src="../assets/img/photos/spices.jpg" alt="" width="40" height="40"><span>Turmeric</span></span></td><td data-col="1"><span>Spices</span></td><td data-col="2"><span class="is-small">Finger · Bulb · Powder</span></td><td data-col="3"><span class="a-badge a-badge--published" data-status>Published</span></td><td data-col="4"><span class="is-muted">2 Dec 2026</span></td><td class="is-menu"><button class="a-row-action" type="button" aria-label="Actions for Turmeric" data-row-menu>···</button></td></tr>
+            <tr data-name="Dehydrated Onion" data-cat="Processed & Value-Added" data-status="Published" data-href="../products/processed.html"><td class="is-check"><input class="a-check" type="checkbox" aria-label="Select Dehydrated Onion" data-select-row></td><td data-col="0"><span class="a-product-cell"><img src="../assets/img/photos/processed.jpg" alt="" width="40" height="40"><span>Dehydrated Onion</span></span></td><td data-col="1"><span>Processed &amp; Value-Added</span></td><td data-col="2"><span class="is-small">Flakes · Minced · Powder</span></td><td data-col="3"><span class="a-badge a-badge--published" data-status>Published</span></td><td data-col="4"><span class="is-muted">2 Dec 2026</span></td><td class="is-menu"><button class="a-row-action" type="button" aria-label="Actions for Dehydrated Onion" data-row-menu>···</button></td></tr>
+            </tbody>
+          </table>
+          <p class="a-empty" hidden data-empty>No rows match these filters.</p>
+        </div>
+        <div class="a-table-footer"><span data-selected-count>0 of 8 row(s) selected.</span><div class="a-pager"><span data-page-label>Page 1 of 1</span><button class="a-btn a-btn--outline a-btn--sm" type="button" disabled>Previous</button><button class="a-btn a-btn--outline a-btn--sm" type="button" disabled>Next</button></div></div>
+      </section>
+      </main>
+    </div>
+  </div>
+  <div class="a-toast" role="status" aria-live="polite" hidden data-toast>
+    <span class="a-toast__dot" aria-hidden="true">✓</span>
+    <span class="a-toast__msg"><strong data-toast-title></strong><span data-toast-text></span></span>
+    <a class="a-btn a-btn--outline a-btn--sm" href="#" hidden data-toast-action>View</a>
+  </div>
+</body>
+</html>

@@ -1,0 +1,183 @@
+/* =========================================================
+   SK Group — Shared page sections
+   Sections that appear on more than one page:
+   Section shell, Hero (dark photo), Hero · Category (light split),
+   Category switcher, Not listed, Close.
+   ========================================================= */
+
+.section {
+  position: relative;
+  overflow: hidden;
+  padding-block: var(--section-py);
+  background: var(--bg-section);
+}
+.section--alt { background: var(--bg-section-alt); }
+.section__stack { display: flex; flex-direction: column; gap: var(--section-gap); position: relative; }
+
+/* Decorative geometry: default positions (top-right ring, bottom-left ring) */
+.geo-tr.geo--ring { top: -160px; right: -64px; }
+.geo-tr.geo--dot  { top: 40px; right: 234px; }
+.geo-bl.geo--ring { left: -140px; bottom: -200px; }
+.geo-bl.geo--dot  { left: 210px; bottom: 48px; }
+
+/* ---------- Web/Section/Hero (dark photo) — Home, Products ---------- */
+.hero {
+  --hero-image: url("../img/photos/hero.jpg");
+  position: relative;
+  min-height: 835px;
+  display: flex; align-items: flex-end;
+  padding-bottom: var(--space-88);
+  background: var(--gradient-hero), var(--hero-image) 50% var(--hero-y, 50%) / cover no-repeat;
+  color: var(--brand-dark-heading);
+}
+.hero--short { min-height: 735px; }
+.hero__content { display: flex; flex-direction: column; gap: var(--space-28); }
+.hero--short .hero__content { gap: var(--space-32); }
+.hero__eyebrow { color: var(--brand-dark-accent); }
+.hero__title { max-width: 1160px; color: var(--brand-dark-heading); }
+.hero__lead { max-width: 640px; color: var(--brand-dark-text); }
+.hero__bottom {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-24);
+  padding: var(--space-20) var(--space-28);
+  margin-top: var(--space-12);
+}
+.hero__actions { display: flex; flex-wrap: wrap; gap: var(--space-12); }
+.hero__facts { display: flex; flex-wrap: wrap; gap: var(--space-12) var(--space-28); color: var(--brand-dark-heading); }
+
+/* ---------- Web/Section/Hero · Category (light split) ---------- */
+.cat-hero {
+  background: var(--bg-hero);
+  padding-top: var(--space-48);
+  padding-bottom: var(--space-80);
+}
+.cat-hero__split {
+  display: grid; grid-template-columns: minmax(0, 680px) minmax(0, 520px);
+  justify-content: space-between; align-items: center; gap: var(--grid-gap);
+  min-height: 560px;
+}
+.cat-hero__text { display: flex; flex-direction: column; gap: var(--space-24); }
+.cat-hero__text .t-label { color: var(--forest-800); }
+.cat-hero__text .t-lead { color: var(--stone-700); max-width: 600px; }
+.cat-hero__actions { display: flex; flex-wrap: wrap; gap: var(--space-12); }
+.cat-hero__photo {
+  width: 100%; height: 560px; object-fit: cover;
+  border-radius: var(--radius-xl);
+}
+
+/* ---------- Web/Section/Category switcher ---------- */
+.switcher {
+  background: var(--bg-section);
+  border-bottom: 1px solid var(--border-default);
+  padding-block: var(--space-24);
+}
+.switcher__chips { display: flex; flex-wrap: wrap; gap: var(--space-8); }
+
+/* ---------- Web/Section/Not listed ---------- */
+.not-listed { padding-block: var(--space-120); }
+.not-listed__row { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--grid-gap); }
+
+/* ---------- Web/Section/Close ---------- */
+.close-wrap { padding: var(--space-24); }
+.close {
+  border-radius: var(--radius-2xl);
+  background: var(--gradient-brand);
+  padding-block: var(--section-py);
+  color: var(--brand-dark-heading);
+}
+.close__inner { display: flex; flex-direction: column; gap: var(--space-36); }
+.close .t-display-xl { color: var(--brand-dark-heading); max-width: 1100px; }
+.close .t-lead { color: var(--brand-dark-text-muted); max-width: 640px; }
+.close__actions { display: flex; flex-wrap: wrap; gap: var(--space-12); }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1200px) {
+  .hero__bottom { flex-direction: column; align-items: flex-start; }
+}
+
+@media (max-width: 1024px) {
+  .hero { min-height: 720px; padding-bottom: var(--space-56); }
+  .hero--short { min-height: 620px; }
+  .cat-hero__split { grid-template-columns: 1fr; min-height: 0; }
+  .cat-hero__photo { height: 380px; order: -1; }
+  .not-listed { padding-block: var(--space-96); }
+  .not-listed__row { flex-direction: column; align-items: flex-start; }
+}
+
+@media (max-width: 768px) {
+  .geo { display: none; }
+  .switcher__chips { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(var(--section-px) * -1); padding-inline: var(--section-px); scrollbar-width: none; }
+  .switcher__chips::-webkit-scrollbar { display: none; }
+}
+
+@media (max-width: 640px) {
+  .hero { min-height: 640px; padding-bottom: var(--space-32); }
+  .hero--short { min-height: 560px; }
+  .hero__bottom { padding: var(--space-20); }
+  .hero__facts { flex-direction: column; gap: var(--space-8); }
+  .cat-hero { padding-top: var(--space-24); padding-bottom: var(--space-56); }
+  .cat-hero__photo { height: 260px; }
+  .not-listed { padding-block: var(--space-72); }
+  .close-wrap { padding: var(--space-12); }
+}
+
+/* =========================================================
+   Added for Services, Company, Forms and Legal pages
+   ========================================================= */
+
+/* Hero image per page (dark photo hero) */
+.hero--process   { --hero-image: url("../img/photos/process.jpg"); }
+.hero--quality   { --hero-image: url("../img/photos/quality.jpg"); }
+.hero--logistics { --hero-image: url("../img/photos/products-hero.jpg"); }
+.hero--markets   { --hero-image: url("../img/photos/process.jpg"); }
+.hero--about     { --hero-image: url("../img/photos/about.jpg"); min-height: 775px; }
+.hero--short .hero__title, .hero--about .hero__title { max-width: 1100px; }
+.hero--about .hero__title { max-width: 1000px; }
+.hero--about .hero__lead { max-width: 600px; }
+
+/* Web/Section/Hero · About, Theme=Light (FAQ, Contact, Quote) */
+.hero--light {
+  background: var(--bg-hero);
+  color: var(--forest-900);
+  min-height: 775px;
+}
+.hero--light .hero__eyebrow { color: var(--forest-800); }
+.hero--light .hero__title { color: var(--forest-900); max-width: 1000px; }
+.hero--light .hero__lead { color: var(--stone-700); max-width: 600px; }
+
+/* Web/Section/Hero · Legal */
+.hero--legal { min-height: 435px; padding-bottom: var(--space-72); }
+.hero--legal .hero__content { gap: var(--space-28); }
+
+/* Column grids */
+.cols { display: grid; gap: var(--grid-gap); grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); align-items: start; }
+.cols--2 { --cols: 2; }
+.cols--3 { --cols: 3; }
+.cols--4 { --cols: 4; gap: var(--space-32); }
+
+/* Two-column split with a sticky side column (FAQ, Legal) */
+.aside-split { display: grid; grid-template-columns: 300px minmax(0, 860px); justify-content: space-between; gap: var(--grid-gap); align-items: start; }
+.aside-split--legal { grid-template-columns: 300px minmax(0, 820px); }
+.aside-split__aside { position: sticky; top: 120px; display: flex; flex-direction: column; gap: var(--space-14); }
+.aside-split__aside > .t-label { color: var(--text-secondary); }
+
+/* Text + photo split (Shipping, UK desk) */
+.media-split { display: grid; grid-template-columns: minmax(0, 560px) minmax(0, 640px); justify-content: space-between; gap: var(--grid-gap); align-items: start; }
+.media-split--reverse { grid-template-columns: minmax(0, 600px) minmax(0, 620px); align-items: center; }
+.media-split__photo { width: 100%; height: 520px; object-fit: cover; border-radius: var(--radius-xl); }
+
+@media (max-width: 1024px) {
+  .hero--light, .hero--about { min-height: 600px; }
+  .hero--legal { min-height: 340px; padding-bottom: var(--space-56); }
+  .cols--3, .cols--4 { --cols: 2; }
+  .aside-split, .aside-split--legal { grid-template-columns: 1fr; }
+  .aside-split__aside { position: static; }
+  .media-split, .media-split--reverse { grid-template-columns: 1fr; }
+  .media-split__photo { height: 380px; }
+}
+
+@media (max-width: 640px) {
+  .hero--light, .hero--about { min-height: 520px; }
+  .hero--legal { min-height: 280px; padding-bottom: var(--space-40); }
+  .cols--2, .cols--3, .cols--4 { --cols: 1; }
+  .media-split__photo { height: 260px; }
+}
