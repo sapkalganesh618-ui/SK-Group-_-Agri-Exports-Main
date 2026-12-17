@@ -269,7 +269,7 @@
   /* ---------- Start ----------
      Any error here must never leave content hidden: rescue() shows everything. */
   function rescue(err) {
-    console.error("Motion layer stopped:", err);
+    console.error("Motion layer stopped.");
     document.querySelectorAll(".reveal").forEach((r) => { r.classList.add("is-visible"); r.style.opacity = ""; r.style.visibility = ""; r.style.transform = ""; });
     document.querySelector(".intro")?.remove();
     d.classList.remove("hero-hold", "intro-on", "is-entering");

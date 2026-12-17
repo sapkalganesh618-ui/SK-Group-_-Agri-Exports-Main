@@ -68,18 +68,6 @@
     } catch (e) { return null; }
   }
 
-  /** Insert a form submission into "enquiries" or "quotes". false = no database. */
-  async function submit(table, row) {
-    const sb = await client();
-    if (!sb) return false;
-    const withCountry = Object.assign({ country: country() }, row);
-    let { error } = await sb.from(table).insert(withCountry);
-    // Database set up before analytics.sql was run has no "country" column: send without it
-    if (error && /country/i.test(error.message || "")) ({ error } = await sb.from(table).insert(row));
-    if (error) throw error;
-    return true;
-  }
-
   /* ---------- Visitor figures for the admin dashboard ----------
      One small request per page view, straight to the database API (no library
      download). Anonymous: a random visitor id and visit id kept in this browser,
@@ -111,5 +99,5 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", trackView); else trackView();
 
-  window.SKData = { enabled, client, products, categoryCounts, submit, photoUrl, root, country };
+  window.SKData = { enabled, client, products, categoryCounts, photoUrl, root, country };
 })();

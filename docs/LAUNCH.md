@@ -18,8 +18,8 @@ Once the keys are in place, everything switches to **live mode** by itself.
                 │  products · categories      admins allowlist          bucket:              │
                 │  enquiries · quotes         password reset email      product-photos       │
                 │  settings · activity                                                       │
-                │  Row-level security: the public can only READ published products and      │
-                │  WRITE new enquiries/quotes. Everything else needs a signed-in admin.      │
+                │  Row-level security: the public can only READ published products. Forms    │
+                │  go through the submit-form function. The rest needs a signed-in admin.    │
                 └────────────▲───────────────────────────────▲──────────────────────────────┘
                              │ anon key (read published,      │ signed-in admin session
                              │ submit forms)                  │ (read + write everything)
@@ -69,7 +69,8 @@ Once the keys are in place, everything switches to **live mode** by itself.
    Only emails in this table can use the admin, even if someone else creates an account.
    Add a teammate the same way: Add user, then insert their email.
 3. **Authentication → Sign In / Providers:** turn **off** "Allow new users to sign up".
-   Admins are only ever added by you, as above.
+   Admins are only ever added by you, as above. Left on, anyone can make Supabase send
+   confirmation emails to any address, even though the site has no sign-up page.
 4. **Authentication → URL Configuration:** set *Site URL* to `https://skgrouplimited.com`, and
    add `https://skgrouplimited.com/admin/login.html` to *Redirect URLs*. That's where the
    "Forgot password?" email sends you back to choose a new password. Add
@@ -95,6 +96,44 @@ Once the keys are in place, everything switches to **live mode** by itself.
 **Test it:** in the admin, add a product to *Spices* with a photo and *Published* on, then open
 `/products/spices.html`. It's there. Switch it to draft from the row menu (···) and refresh:
 it's gone. Send the contact form on the site and it appears under **Enquiries**.
+
+## 3b. Form emails and limits
+
+The contact and quote forms post to one Supabase Edge Function, `submit-form`. It checks the
+limits, saves the enquiry and emails it through **Resend**. Do these in order; the old site keeps
+working until the last step.
+
+1. **resend.com:** create an account, add and verify `skgrouplimited.com`, then create an API key
+   with *Sending access* only.
+2. **Supabase → SQL Editor:** run `supabase/limits.sql` (after `schema.sql` and `analytics.sql`).
+3. **Edge Functions → Secrets:** add
+   `RESEND_API_KEY`, `FORM_FROM_EMAIL` (e.g. `SK Group website <website@skgrouplimited.com>`) and
+   `FORM_TO_EMAIL` (the inbox that receives enquiries). Never put these in a file of this site.
+4. In this folder, deploy the function:
+   ```
+   npx supabase login
+   npx supabase functions deploy submit-form --project-ref fxhltqkjevfzfpfxxxlb --no-verify-jwt --use-api
+   ```
+5. Publish the site, then send one real enquiry. Check that the email arrives and that it shows in
+   the admin. If it is only in the admin, the reason is in *Edge Functions → submit-form → Logs*.
+6. Check that visitors are told apart: send one more from a phone on mobile data, then run
+   `select count(distinct ip_hash) from form_sends;`. It must be 2 or more. If it is 1, every
+   visitor is sharing one limit: fix that before relying on it.
+7. **web3forms.com:** delete the old form/access key. It was public in the pages, so until it is
+   gone anyone can still send through it, past every limit here.
+
+| Limit | Default | When it's reached |
+|---|---|---|
+| Per IP address | 5 an hour, 20 a day | Refused with a message |
+| Per person (their email address) | 5 a day | Refused with a message |
+| Same person again | 10 minutes | Saved in the admin, no second email |
+| **Daily cap, all forms together** | 50 emails a day (UTC) | Saved in the admin, no more emails until midnight UTC |
+
+Change them in the SQL Editor; it applies at once:
+```sql
+update public.form_limits set emails_per_day = 80;   -- 0 stops all form emails
+```
+Resend's free plan stops at 100 emails a day, so keep the cap under that.
 
 ### What the admin does in live mode
 
@@ -193,11 +232,9 @@ the GA data stream URL if they differ.
 
 ## Good to know
 
-- **Spam:** forms have a hidden honeypot field. If spam gets through, add **Cloudflare
-  Turnstile** (free, no puzzles) and check it in a Supabase Edge Function before inserting.
-- **New-enquiry emails:** Supabase doesn't email you about new rows by itself. Add a
-  *Database Webhook* (Database → Webhooks) on `enquiries` and `quotes` to a service like
-  Zapier/Make, or an Edge Function with Resend, to get an email per submission.
+- **Spam:** forms have a hidden honeypot field and the limits in step 3b. If spam gets through, add **Cloudflare
+  Turnstile** (free, no puzzles) and check it in the `submit-form` function before saving.
+- **New-enquiry emails** are sent by the `submit-form` function (step 3b).
 - **Backups:** the free plan keeps daily backups for 7 days. Export products any time from
   the admin with *Export CSV*.
 - **Company details in Settings** are saved in the database. The public pages still show the
@@ -211,7 +248,8 @@ the GA data stream URL if they differ.
 
 1. github.com → **New repository** → name `sk-group-website` → Public → **Create**.
 2. **uploading an existing file** → drag in *everything inside* the unzipped folder
-   (including `.gitignore` and `.nojekyll`; turn on "show hidden files" in Explorer) → **Commit changes**.
+   (including `.gitignore`; turn on "show hidden files" in Explorer) → **Commit changes**.
+   Don't add a `.nojekyll` file: it would publish the SQL, docs and tools listed in `_config.yml`.
 3. Repository **Settings → Pages** → Source: **Deploy from a branch** → Branch `main`, folder `/ (root)` → **Save**.
    After about a minute the site is at `https://<your-username>.github.io/sk-group-website/`.
 4. Custom domain: same page → *Custom domain* `skgrouplimited.com` → Save, then at your domain

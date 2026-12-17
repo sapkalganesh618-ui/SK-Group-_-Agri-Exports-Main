@@ -124,7 +124,8 @@ alter table public.quotes     enable row level security;
 alter table public.settings   enable row level security;
 alter table public.activity   enable row level security;
 
--- Visitors: read the catalogue (published only) and public settings; submit forms.
+-- Visitors: read the catalogue (published only) and public settings.
+-- Forms go through the submit-form Edge Function (limits.sql), never straight into the tables.
 drop policy if exists "public reads categories" on public.categories;
 create policy "public reads categories" on public.categories for select using (true);
 
@@ -135,9 +136,7 @@ drop policy if exists "public reads settings" on public.settings;
 create policy "public reads settings" on public.settings for select using (key in ('company') or public.is_admin());
 
 drop policy if exists "visitors send enquiries" on public.enquiries;
-create policy "visitors send enquiries" on public.enquiries for insert with check (status = 'open');
 drop policy if exists "visitors send quotes" on public.quotes;
-create policy "visitors send quotes" on public.quotes for insert with check (status = 'new');
 
 -- Admins: everything.
 drop policy if exists "admins manage categories" on public.categories;
@@ -165,7 +164,10 @@ values ('product-photos', 'product-photos', true, 2097152, array['image/jpeg', '
 on conflict (id) do nothing;
 
 drop policy if exists "public reads product photos" on storage.objects;
-create policy "public reads product photos" on storage.objects for select using (bucket_id = 'product-photos');
+-- Visitors open photos by their public URL, which needs no rule here. A public select rule would
+-- also let anyone list the whole bucket, photos of unpublished drafts included.
+drop policy if exists "admins list product photos" on storage.objects;
+create policy "admins list product photos" on storage.objects for select using (bucket_id = 'product-photos' and public.is_admin());
 drop policy if exists "admins upload product photos" on storage.objects;
 create policy "admins upload product photos" on storage.objects for insert with check (bucket_id = 'product-photos' and public.is_admin());
 drop policy if exists "admins change product photos" on storage.objects;
@@ -185,7 +187,6 @@ create policy "admins delete product photos" on storage.objects for delete using
 -- ---------------------------------------------------------------------------
 grant usage on schema public to anon, authenticated;
 grant select on public.categories, public.products, public.settings to anon, authenticated;
-grant insert on public.enquiries, public.quotes to anon, authenticated;
 grant select, insert, update, delete on all tables in schema public to authenticated;
 grant usage, select on all sequences in schema public to anon, authenticated;
 grant execute on function public.is_admin() to anon, authenticated;

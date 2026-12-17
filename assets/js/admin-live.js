@@ -64,6 +64,17 @@
     if (el) el.textContent = msg;
   }
 
+  // Anyone can open the sign-in page, so it never shows the server's own error text
+  const LOGIN_ERRORS = {
+    invalid_credentials: "Email or password is wrong.",
+    email_not_confirmed: "Email or password is wrong.",
+    weak_password: "Choose a stronger password, at least 8 characters.",
+    same_password: "Choose a password you haven't used before.",
+    over_request_rate_limit: "Too many attempts. Wait a few minutes and try again.",
+    over_email_send_rate_limit: "Too many reset emails. Wait an hour and try again.",
+  };
+  const loginMessage = (err) => LOGIN_ERRORS[err && err.code] || "Something went wrong. Check your connection and try again.";
+
   A.hooks.login = async (form) => {
     const btn = $('[type="submit"]', form);
     btn.disabled = true;
@@ -82,12 +93,15 @@
       const { data: ok } = await sb.rpc("is_admin");
       if (!ok) {
         await sb.auth.signOut();
-        throw new Error("This account is not on the admin list. Add its email to the admins table in Supabase.");
+        loginError("This account can't use the admin.");
+        btn.disabled = false;
+        btn.textContent = label;
+        return;
       }
       const next = params.get("next");
       location.href = next && /^[a-z0-9-]+\.html(\?[^<>"]*)?$/.test(next) ? next : "index.html";
     } catch (err) {
-      loginError(/invalid login/i.test(err.message) ? "Email or password is wrong." : err.message);
+      loginError(loginMessage(err));
       btn.disabled = false;
       btn.textContent = label;
     }
@@ -127,7 +141,7 @@
       const email = form.email.value.trim();
       if (!email) { $("#login-email-error").textContent = "Enter your email first, then click Forgot password."; form.email.focus(); return; }
       const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
-      loginError(error ? error.message : "If that email is an admin, a reset link is on its way.");
+      loginError(error ? loginMessage(error) : "If that email is an admin, a reset link is on its way.");
     });
   }
 

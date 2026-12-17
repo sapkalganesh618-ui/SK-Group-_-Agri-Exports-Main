@@ -1,0 +1,7 @@
+{
+  "name": "sk-group-access-tests",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test access.test.js" },
+  "devDependencies": { "@electric-sql/pglite": "^0.3.0" }
+}

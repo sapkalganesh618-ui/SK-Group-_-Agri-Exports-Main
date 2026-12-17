@@ -14,7 +14,7 @@
 
 const fs = require("fs");
 const path = require("path");
-const { head, scripts, intro, topbar, nav, footer } = require("./partials");
+const { head, icons, scripts, intro, topbar, nav, footer } = require("./partials");
 const pages = require("./pages");
 
 const ROOT = path.resolve(__dirname, "..");
@@ -22,12 +22,13 @@ const write = (rel, html) => fs.writeFileSync(path.join(ROOT, rel), html);
 
 // 1. Generated pages
 for (const pg of pages) {
+  const p = pg.base || "";
   const html =
-    head(pg) +
+    head(pg, p) +
     topbar() +
-    nav({ theme: pg.nav, current: pg.current }) +
+    nav({ p, theme: pg.nav, current: pg.current }) +
     `  <main id="main">\n${pg.body}  </main>\n\n` +
-    footer();
+    footer(p);
   write(pg.file, html);
   console.log("built   " + pg.file);
 }
@@ -62,6 +63,7 @@ for (const rel of handPages) {
   if (!html.includes("assets/css/base.css")) {
     html = html.replace(/(  <link rel="stylesheet" href="((?:\.\.\/)?)assets\/css\/tokens\.css">\n)/, '$1  <link rel="stylesheet" href="$2assets/css/base.css">\n');
   }
+  if (!html.includes('rel="icon"')) html = html.replace(/(  <meta name="theme-color"[^\n]*\n)/, (m) => m + icons(p));
   html = html.replace(/href="((?:\.\.\/)?)markets\.html"/g, 'href="$1export-markets.html"');
   write(rel, html);
   console.log("synced  " + rel);

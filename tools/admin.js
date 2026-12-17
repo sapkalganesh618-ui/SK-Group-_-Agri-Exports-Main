@@ -6,7 +6,7 @@
 
 const fs = require("fs");
 const path = require("path");
-const { CATEGORIES } = require("./partials");
+const { CATEGORIES, icons } = require("./partials");
 
 const ROOT = path.resolve(__dirname, "..");
 const P = "../"; // admin pages live one folder down
@@ -39,7 +39,7 @@ const head = (title) => `<!DOCTYPE html>
   <title>${title} · SK Group admin</title>
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#0d2818">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
+${icons(P)}  <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="${P}assets/css/tokens.css">

@@ -22,6 +22,9 @@ contact.html               17 Contact
 quote.html                 18 Request a quote   (?product=… pre-fills the product)
 thank-you.html             19 Thank you         (noindex)
 terms.html / privacy.html  20–21 Legal
+404.html                   Any address that doesn't exist (built from tools/pages.js; links start at /)
+500.html                   Server problems (edited by hand, self-contained)
+_config.yml                Files GitHub Pages must not publish (docs, SQL, tools…)
 
 admin/                     A1–A13 Admin (noindex; preview mode until config.js has keys)
   login.html               A1 Sign in
@@ -64,6 +67,10 @@ tools/
 
 supabase/schema.sql   Tables, security rules (RLS), activity triggers, photo bucket. Run first.
 supabase/seed.sql     Categories + the 44 products on the site today. Run second.
+supabase/limits.sql   Form rate limits and daily email cap. Run after schema.sql and analytics.sql.
+supabase/functions/submit-form   Receives every form: limits, saving, email.
+supabase/tests/       Access tests: one user tries to open, change and delete another's records.
+                      Run after any change to the SQL: cd supabase/tests && npm install && npm test
 docs/LAUNCH.md        Launch guide
 sitemap.xml · robots.txt   Generated; admin and thank-you excluded
 ```
@@ -129,11 +136,11 @@ appears on text that ships with the page.
 
 ## Forms
 
-The Contact and Quote forms validate in the browser, then go to `thank-you.html`.
-With database keys in `config.js` they are saved to the `enquiries` / `quotes` tables and show in
-the admin (and send a `generate_lead` event to GA). Without keys nothing is sent, unless you add
-`data-endpoint="https://…"` to a `<form data-form>` in `tools/pages.js` for a form service such as
-Formspree.
+The Contact and Quote forms post to the Supabase Edge Function in `supabase/functions/submit-form`
+(address: `FORM_ENDPOINT` in `tools/pages.js`), then go to `thank-you.html`. The function checks that
+the email's domain exists, applies the limits in `supabase/limits.sql` (per IP, per person, daily
+cap), saves to the `enquiries` / `quotes` tables and sends one email. The browser can't write to
+those tables directly. Setup and limits: [docs/LAUNCH.md](docs/LAUNCH.md), step 3b.
 
 ## Preview locally
 

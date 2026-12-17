@@ -1,0 +1,6 @@
+# Only what the submit-form function needs. Auth and other settings live in the Supabase
+# dashboard: don't run "supabase config push" from here, it would reset them to defaults.
+project_id = "fxhltqkjevfzfpfxxxlb"
+
+[functions.submit-form]
+verify_jwt = false   # public form: visitors aren't signed in. The function applies its own limits.

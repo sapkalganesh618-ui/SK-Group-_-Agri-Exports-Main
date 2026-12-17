@@ -18,8 +18,7 @@
   var DELAY_MS = parseInt(popup.getAttribute("data-delay"), 10) || 12000;
   var SCROLL_PERCENT = parseInt(popup.getAttribute("data-scroll-percent"), 10) || 50;
   var SNOOZE_DAYS = parseInt(popup.getAttribute("data-snooze-days"), 10) || 7;
-  var ENDPOINT = (popup.getAttribute("data-endpoint") || "").trim();
-  var ACCESS_KEY = (popup.getAttribute("data-access-key") || "").trim(); // Web3Forms key
+  var ENDPOINT = (popup.getAttribute("data-endpoint") || "").trim(); // the submit-form Edge Function
 
   var KEY_DISMISSED = "sk_popup_dismissed_at";   // timestamp of last close
   var KEY_SUBMITTED = "sk_enquiry_submitted";    // "1" once any enquiry is sent
@@ -198,21 +197,18 @@
       console.info("[SK popup] No data-endpoint set. Payload that would be sent:", payload);
       return new Promise(function (resolve) { setTimeout(resolve, 900); });
     }
-    if (ACCESS_KEY) {
-      // Web3Forms (same service as the main enquiry form)
-      payload.access_key = ACCESS_KEY;
-      payload.subject = "New website enquiry (pop-up): " + payload.email;
-      payload.from_name = "SK Group website";
-      payload.replyto = payload.email;
-    }
+    payload.form = "popup";
     return fetch(ENDPOINT, {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify(payload)
     }).then(function (res) {
       return res.json().catch(function () { return {}; }).then(function (data) {
-        // Web3Forms replies { success: true/false }; treat anything else by HTTP status
-        if (!res.ok || data.success === false) throw new Error(data.message || "Request failed: " + res.status);
+        if (!res.ok || !data.success) {
+          var err = new Error("Request failed: " + res.status);
+          err.reply = data.message; // written for the visitor, e.g. "Too many enquiries…"
+          throw err;
+        }
         return data;
       });
     });
@@ -258,8 +254,8 @@
         // Hook for analytics (Google Analytics / Tag Manager)
         if (window.dataLayer) window.dataLayer.push({ event: "sk_enquiry_popup_submit" });
       })
-      .catch(function () {
-        showError("Something went wrong. Please try again, or email info@skgrouplimited.com.");
+      .catch(function (err) {
+        showError((err && err.reply) || "Something went wrong. Please try again, or email info@skgrouplimited.com.");
       })
       .then(function () { setLoading(false); });
   });

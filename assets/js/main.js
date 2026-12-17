@@ -148,8 +148,8 @@ async function initLiveCatalogue() {
           '<li class="product-grid__empty"><p>New products are on the way. <a class="link-inline" href="../contact.html">Ask us</a> for current stock.</p></li>';
         refresh(grid);
       }
-    } catch (err) {
-      console.warn("Catalogue: kept the products written in the page.", err);
+    } catch {
+      console.warn("Catalogue: kept the products written in the page.");
     } finally {
       grid.removeAttribute("aria-busy");
     }
@@ -170,7 +170,7 @@ async function initLiveCatalogue() {
         if (label) label.textContent = label.textContent.replace(/\d+ products?/, plural(counts[slug]));
       }
     }
-  } catch (err) { console.warn("Catalogue counts:", err); }
+  } catch { console.warn("Catalogue: kept the counts written in the page."); }
 
   // Home: "Export ready this season" from products marked "Feature on home page"
   const list = document.querySelector("[data-feature-list]");
@@ -195,7 +195,7 @@ async function initLiveCatalogue() {
         })).join("");
         refresh(list.parentElement);
       }
-    } catch (err) { console.warn("Featured products:", err); }
+    } catch { console.warn("Catalogue: kept the featured products written in the page."); }
   }
 }
 
@@ -207,7 +207,9 @@ function initNav() {
   const setOpen = (open) => {
     nav.classList.toggle("is-open", open);
     toggle.setAttribute("aria-expanded", String(open));
-    document.body.style.overflow = open ? "hidden" : "";
+    // Lock the page on <html>, not <body>: with Lenis running, overflow on <body> un-sticks the
+    // header, so the menu opened at the very top of the page instead of where the visitor is.
+    document.documentElement.style.overflow = open ? "hidden" : "";
   };
 
   toggle.addEventListener("click", () => setOpen(!nav.classList.contains("is-open")));
@@ -245,12 +247,12 @@ function initDropdown() {
 }
 
 // Contact + Request a Quote forms.
-// Each enquiry is emailed through Web3Forms (action + hidden access_key on the <form>)
-// and, when Supabase is configured, also saved for the admin dashboard.
-// data-endpoint on the <form> overrides the form service URL.
+// Both post to the submit-form Edge Function (the form's action), which applies the rate limits,
+// saves the enquiry for the admin and emails it. Nothing here can skip those limits.
 function initForms() {
   const params = new URLSearchParams(location.search);
   const product = params.get("product");
+  const FAILED = "Sorry, that didn't send. Please email info@skgrouplimited.com or try again.";
 
   document.querySelectorAll("[data-form]").forEach((form) => {
     // Pre-fill product from ?product= (links from product cards)
@@ -288,49 +290,30 @@ function initForms() {
       if (form.querySelector('[name="botcheck"]')?.checked) return;
 
       const button = form.querySelector('[type="submit"]');
-      // Web3Forms: the form carries action="https://api.web3forms.com/submit" and a hidden access_key
-      const endpoint = form.dataset.endpoint || (form.querySelector('[name="access_key"]') ? form.getAttribute("action") : "");
       const next = form.dataset.next || "thank-you.html";
-      const D = window.SKData;
-      if (!endpoint && !(D && D.enabled)) { location.href = next; return; }
 
       button.disabled = true;
       if (status) status.textContent = "";
       try {
-        const val = (n) => (form.querySelector(`[name="${n}"]`)?.value || "").trim() || null;
-        // Quote form has a destination port; the contact form does not
-        const isQuote = Boolean(form.querySelector('[name="port"]'));
-        const tasks = [];
+        const data = new FormData(form);
+        data.set("page", location.pathname);
+        const country = window.SKData && window.SKData.country();
+        if (country) data.set("country", country);
 
-        // 1. Email the enquiry via Web3Forms (or another form service)
-        if (endpoint) {
-          const data = new FormData(form);
-          data.delete("redirect");        // only for no-JS submits; here we redirect ourselves
-          data.set("page", location.pathname);
-          tasks.push(
-            fetch(endpoint, { method: "POST", body: data, headers: { Accept: "application/json" } })
-              .then((res) => res.json().catch(() => ({})).then((json) => {
-                if (!res.ok || json.success === false) throw new Error(json.message || res.status);
-              }))
-          );
+        const res = await fetch(form.action, { method: "POST", body: data, headers: { Accept: "application/json" } });
+        const reply = await res.json().catch(() => ({}));
+        if (!res.ok || !reply.success) {
+          const field = reply.field && form.querySelector(`[name="${reply.field}"]`);
+          if (field) { setError(field, reply.message); field.focus(); }
+          else if (status) status.textContent = reply.message || FAILED;
+          button.disabled = false;
+          return;
         }
 
-        // 2. Save it to the database for the admin dashboard
-        if (D && D.enabled) {
-          const row = { name: val("name"), email: val("email"), product: val("product"), message: val("message") };
-          if (isQuote) row.port = val("port"); else row.page = location.pathname;
-          tasks.push(D.submit(isQuote ? "quotes" : "enquiries", row).then((ok) => { if (!ok) throw new Error("Database unavailable"); }));
-        }
-
-        // Succeed if at least one channel received the enquiry, so a lead is never lost
-        const results = await Promise.allSettled(tasks);
-        results.filter((r) => r.status === "rejected").forEach((r) => console.warn("[SK form]", r.reason));
-        if (!results.some((r) => r.status === "fulfilled")) throw new Error("No channel accepted the enquiry");
-
-        window.SKTrack && window.SKTrack("generate_lead", { form: isQuote ? "quote" : "contact", product: val("product") || "" });
+        window.SKTrack && window.SKTrack("generate_lead", { form: data.get("form"), product: data.get("product") || "" });
         location.href = next;
       } catch {
-        if (status) status.textContent = "Sorry, that didn't send. Please email info@skgrouplimited.com or try again.";
+        if (status) status.textContent = FAILED;
         button.disabled = false;
       }
     });

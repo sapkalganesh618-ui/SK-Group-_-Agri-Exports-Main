@@ -1,0 +1,11 @@
+# GitHub Pages: files in the repository that must not be published on the website.
+# (There must be no .nojekyll file: with one, GitHub ignores this list and publishes everything.)
+# Files starting with a dot are left out automatically.
+exclude:
+  - README.md
+  - docs
+  - supabase
+  - tools
+  - css   # old stylesheets and scripts no page uses; the site's own are in assets/
+  - js
+  - node_modules
