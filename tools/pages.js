@@ -472,7 +472,7 @@ ${options.map((o) => `                <option>${o}</option>`).join("\n")}
               <p class="field__error" id="${id}-error" aria-live="polite"></p>
             </div>`;
 };
-const honeypot = `            <div class="hp-field" aria-hidden="true"><label for="company_website">Leave this empty</label><input id="company_website" name="company_website" type="text" tabindex="-1" autocomplete="off"></div>`;
+const honeypot = `            <div class="hp-field" aria-hidden="true"><input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off"></div>`;
 
 const contact = {
   file: "contact.html", url: "contact", css: "forms", nav: "light", current: "contact",

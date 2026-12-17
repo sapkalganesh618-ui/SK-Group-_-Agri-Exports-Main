@@ -284,7 +284,8 @@ function initForms() {
         if (msg && !first) first = field;
       });
       if (first) { first.focus(); return; }
-      if (form.querySelector('[name="company_website"]')?.value) return; // honeypot
+      // Honeypot: a hidden checkbox only bots tick (browsers never autofill checkboxes)
+      if (form.querySelector('[name="botcheck"]')?.checked) return;
 
       const button = form.querySelector('[type="submit"]');
       // Web3Forms: the form carries action="https://api.web3forms.com/submit" and a hidden access_key
@@ -304,7 +305,6 @@ function initForms() {
         // 1. Email the enquiry via Web3Forms (or another form service)
         if (endpoint) {
           const data = new FormData(form);
-          data.delete("company_website"); // honeypot, already checked above
           data.delete("redirect");        // only for no-JS submits; here we redirect ourselves
           data.set("page", location.pathname);
           tasks.push(
