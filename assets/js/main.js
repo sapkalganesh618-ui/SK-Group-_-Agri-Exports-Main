@@ -330,7 +330,7 @@ function initForms() {
         window.SKTrack && window.SKTrack("generate_lead", { form: isQuote ? "quote" : "contact", product: val("product") || "" });
         location.href = next;
       } catch {
-        if (status) status.textContent = "Sorry, that didn't send. Please email contact@skgrouplimited.com or try again.";
+        if (status) status.textContent = "Sorry, that didn't send. Please email info@skgrouplimited.com or try again.";
         button.disabled = false;
       }
     });
