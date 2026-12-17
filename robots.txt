@@ -2,4 +2,4 @@ User-agent: *
 Disallow: /admin/
 Disallow: /thank-you
 
-Sitemap: https://skgrouplimited.com/sitemap.xml
+Sitemap: https://www.skgrouplimited.com/sitemap.xml

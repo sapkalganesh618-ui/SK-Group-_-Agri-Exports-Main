@@ -4,7 +4,7 @@
    `p` is the path prefix to the site root: "" for root pages, "../" for products/*.
    ========================================================= */
 
-const SITE = "https://skgrouplimited.com";
+const SITE = "https://www.skgrouplimited.com";
 
 const CATEGORIES = [
   { slug: "grains-cereals", name: "Grains &amp; Cereals", count: 6 },
