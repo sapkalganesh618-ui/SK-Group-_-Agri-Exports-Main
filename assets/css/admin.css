@@ -382,6 +382,15 @@ select.a-input {
 .admin-login__intro { display: flex; flex-direction: column; gap: 6px; }
 .admin-login__intro h1 { font-size: 18px; line-height: 26px; font-weight: 600; }
 .admin-login__intro p { color: var(--admin-muted); }
+/* Two-step sign-in */
+.admin-mfa { display: flex; flex-direction: column; gap: 16px; }
+.admin-mfa[hidden], .admin-mfa__setup[hidden], .a-field[hidden] { display: none; }
+.admin-mfa__setup { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: var(--admin-radius); border: 1px solid var(--admin-border); }
+.admin-mfa__steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; line-height: 20px; color: var(--admin-text); }
+.admin-mfa__qr { align-self: center; width: 180px; height: 180px; background: #fff; }
+.admin-mfa__secret { font-size: 12px; line-height: 18px; color: var(--admin-muted); overflow-wrap: anywhere; }
+.admin-mfa__secret code { font-family: ui-monospace, Consolas, monospace; color: var(--admin-text); user-select: all; }
+.admin-mfa__code { font-size: 20px; letter-spacing: 0.2em; font-variant-numeric: tabular-nums; }
 .admin-login__note { padding: 10px 12px; border-radius: var(--admin-radius); background: #fffbeb; border: 1px solid rgba(253, 230, 138, 0.8); font-size: 12px; line-height: 18px; color: #92400e; }
 
 /* ---------- Admin/Popover + Row menu ---------- */

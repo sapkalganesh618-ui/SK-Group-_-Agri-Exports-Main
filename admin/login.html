@@ -31,6 +31,19 @@
       </div>
       <div class="a-field"><label class="a-field__label" for="login-email">Email *</label><input class="a-input" id="login-email" name="email" type="email" autocomplete="username" required placeholder="admin@skgrouplimited.com"><p class="a-field__error" id="login-email-error"></p></div>
       <div class="a-field"><span class="a-field__label"><label for="login-password">Password *</label><a class="a-link" href="mailto:contact@skgrouplimited.com?subject=Admin%20password%20reset">Forgot password?</a></span><input class="a-input" id="login-password" name="password" type="password" autocomplete="current-password" required placeholder="••••••••••"><p class="a-field__error" id="login-password-error"></p></div>
+      <div class="admin-mfa" data-mfa hidden>
+        <div class="admin-mfa__setup" data-mfa-setup hidden>
+          <ol class="admin-mfa__steps">
+            <li>Install an authenticator app on your phone, such as Google Authenticator or Microsoft Authenticator.</li>
+            <li>In the app, tap <strong>+</strong> and scan this QR code.</li>
+            <li>Enter the 6-digit code the app shows.</li>
+          </ol>
+          <img class="admin-mfa__qr" data-mfa-qr alt="QR code to add SK Group admin to your authenticator app" width="180" height="180">
+          <p class="admin-mfa__secret">Can't scan? Enter this key in the app: <code data-mfa-secret></code></p>
+        </div>
+        <div class="a-field"><label class="a-field__label" for="login-code">6-digit code *</label><input class="a-input admin-mfa__code" id="login-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]*" maxlength="7" placeholder="123 456"><p class="a-field__error" id="login-code-error"></p></div>
+        <a class="a-link a-link--muted" href="login.html" data-mfa-cancel>Use a different account</a>
+      </div>
       <button class="a-btn a-btn--default a-btn--block" type="submit">Sign in</button>
       <p class="admin-login__note">Preview build: sign-in is not connected to a server yet, so any email and password opens the admin with sample data.</p>
       <a class="a-link a-link--muted" href="../index.html">← Back to website</a>

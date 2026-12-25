@@ -455,8 +455,10 @@ function initLogin() {
   if (!form) return;
   form.addEventListener("submit", (e) => {
     e.preventDefault();
+    // The code step (two-step sign-in) is checked in admin-live.js
+    if (form.dataset.mode === "mfa") { if (LIVE && hooks.login) hooks.login(form); return; }
     let first = null;
-    [form.email, form.password].forEach((f) => {
+    (form.dataset.mode === "reset" ? [form.password] : [form.email, form.password]).forEach((f) => {
       let msg = "";
       if (!f.value.trim()) msg = "Please fill in this field.";
       else if (f.type === "email" && !f.validity.valid) msg = "Please enter a valid email address.";

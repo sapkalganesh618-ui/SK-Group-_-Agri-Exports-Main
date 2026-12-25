@@ -9,11 +9,14 @@ import { PGlite } from "@electric-sql/pglite";
 import { pgcrypto } from "@electric-sql/pglite/contrib/pgcrypto";
 
 const db = new PGlite({ extensions: { pgcrypto } });
-const ADMIN = { role: "authenticated", email: "admin@sk.test" };
+// A finished two-step sign-in (password + authenticator code) is level "aal2"
+const ADMIN = { role: "authenticated", email: "admin@sk.test", aal: "aal2" };
+// The admin's own email and password, but no authenticator code yet: what a stolen password gets
+const PASSWORD_ONLY = { role: "authenticated", email: "admin@sk.test", aal: "aal1" };
 // Bob has a real login but isn't an admin. He also claims to be one in the metadata users can edit themselves.
 const BOB = { role: "authenticated", email: "bob@buyer.test", user_metadata: { email: "admin@sk.test", role: "admin" } };
 const VISITOR = { role: "anon" };
-const OUTSIDERS = [["another signed-in user", BOB], ["a visitor", VISITOR]];
+const OUTSIDERS = [["another signed-in user", BOB], ["a visitor", VISITOR], ["the admin's password without the code", PASSWORD_ONLY]];
 
 /** Run one statement as this person and undo it. Returns the rows reached; a refused statement reaches none. */
 async function reach(who, sql, args = []) {
@@ -56,7 +59,7 @@ before(async () => {
     grant all on storage.objects to anon, authenticated;
     alter default privileges in schema public grant all on tables to anon, authenticated;
     alter default privileges in schema public grant all on functions to anon, authenticated;`);
-  for (const file of ["schema", "analytics", "limits"]) await db.exec(readFileSync(new URL(`../${file}.sql`, import.meta.url), "utf8"));
+  for (const file of ["schema", "analytics", "limits", "mfa"]) await db.exec(readFileSync(new URL(`../${file}.sql`, import.meta.url), "utf8"));
   await db.exec(`
     insert into admins values ('admin@sk.test');
     insert into categories (slug, name) values ('spices', 'Spices');
@@ -116,6 +119,12 @@ test("nobody can make themselves an admin or read the visitor figures", async ()
     assert.equal((await reach(who, "select is_admin() as yes"))[0].yes, false);
   }
   assert.equal((await reach(ADMIN, "select admin_analytics(30)")).length, 1);
+});
+
+test("the sign-in page can check the admin list before the code, and only for your own email", async () => {
+  assert.equal((await reach(PASSWORD_ONLY, "select is_admin_email() as yes"))[0].yes, true);
+  assert.equal((await reach(BOB, "select is_admin_email() as yes"))[0].yes, false);
+  assert.equal((await reach(VISITOR, "select is_admin_email() as yes"))[0].yes, false);
 });
 
 test("the public catalogue still works, without drafts", async () => {

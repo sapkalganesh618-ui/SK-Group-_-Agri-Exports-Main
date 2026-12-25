@@ -58,13 +58,11 @@
   const catSlug = (name) => (CATS.find((c) => c.name === name) || {}).slug;
   const photoOf = (p) => D.photoUrl(p.photo_url) || `../assets/img/photos/${CAT_PHOTO[p.category_slug] || "hero"}.jpg`;
 
-  /* ---------- Sign-in ---------- */
-  function loginError(msg) {
-    const el = $("#login-password-error");
-    if (el) el.textContent = msg;
-  }
-
-  // Anyone can open the sign-in page, so it never shows the server's own error text
+  /* ---------- Sign-in: password, then a code from an authenticator app ----------
+     Step 1 checks the password. Step 2 asks for the 6-digit code from the admin's
+     authenticator app (Google Authenticator, Microsoft Authenticator, 1Password…).
+     The first time, step 2 shows a QR code to set the app up. The database only
+     opens admin data after step 2 (session level "aal2", see supabase/mfa.sql). */
   const LOGIN_ERRORS = {
     invalid_credentials: "Email or password is wrong.",
     email_not_confirmed: "Email or password is wrong.",
@@ -72,38 +70,144 @@
     same_password: "Choose a password you haven't used before.",
     over_request_rate_limit: "Too many attempts. Wait a few minutes and try again.",
     over_email_send_rate_limit: "Too many reset emails. Wait an hour and try again.",
+    mfa_verification_failed: "That code is wrong or has expired. Enter the newest code from your app.",
+    mfa_challenge_expired: "That code has expired. Enter the newest code from your app.",
+    mfa_factor_not_found: "Two-step sign-in needs setting up again. Sign in once more.",
+    mfa_verification_rejected: "That code was refused. Wait a moment and try again.",
   };
+  // Anyone can open the sign-in page, so it never shows the server's own error text
   const loginMessage = (err) => LOGIN_ERRORS[err && err.code] || "Something went wrong. Check your connection and try again.";
+  const COUNTS_AS_FAILED = ["invalid_credentials", "email_not_confirmed", "mfa_verification_failed", "mfa_challenge_expired"];
+
+  /* Failed attempts: after 5 wrong passwords or codes, this browser waits 15 minutes.
+     The hard limit is on the server (Supabase sign-in rate limit and the code step),
+     which a script can't skip; this one stops a person guessing by hand. */
+  const LOCK = { max: 5, minutes: 15, key: "sk-admin-login-fails" };
+  function lockState() {
+    try { return JSON.parse(localStorage.getItem(LOCK.key)) || { n: 0, until: 0 }; } catch (e) { return { n: 0, until: 0 }; }
+  }
+  const lockedMs = () => Math.max(0, lockState().until - Date.now());
+  function noteFailure() {
+    const s = lockState();
+    s.n += 1;
+    if (s.n >= LOCK.max) { s.n = 0; s.until = Date.now() + LOCK.minutes * 60000; }
+    try { localStorage.setItem(LOCK.key, JSON.stringify(s)); } catch (e) {}
+    return LOCK.max - s.n;
+  }
+  const clearFailures = () => { try { localStorage.removeItem(LOCK.key); } catch (e) {} };
+
+  let mfa = null; // { factorId, enrolling, then }
+  const inCodeStep = (form) => form.dataset.mode === "mfa";
+  function loginError(msg) {
+    const form = $("[data-login-form]");
+    const el = form && inCodeStep(form) ? $("#login-code-error") : $("#login-password-error");
+    if (el) el.textContent = msg;
+  }
+  function showLock(form) {
+    const btn = $('[type="submit"]', form);
+    const tick = () => {
+      const ms = lockedMs();
+      if (!ms) { btn.disabled = false; loginError(""); return; }
+      btn.disabled = true;
+      loginError(`Too many failed attempts. Try again in ${Math.ceil(ms / 60000)} min.`);
+      setTimeout(tick, Math.min(ms, 30000));
+    };
+    tick();
+  }
+  function goNext() {
+    const next = params.get("next");
+    location.href = next && /^[a-z0-9-]+\.html(\?[^<>"]*)?$/.test(next) ? next : "index.html";
+  }
+  /** Is the signed-in email on the admin list? Works before the code step. */
+  async function onAdminList() {
+    let { data, error } = await sb.rpc("is_admin_email");
+    if (error) ({ data, error } = await sb.rpc("is_admin")); // database from before mfa.sql
+    return !error && data === true;
+  }
+
+  /** Step 2: ask for the code, or set up the app first if this admin has none yet. */
+  async function startCodeStep(form) {
+    const { data, error } = await sb.auth.mfa.listFactors();
+    if (error) throw error;
+    const verified = (data.totp || []).filter((f) => f.status === "verified");
+    if (verified.length) {
+      mfa = { factorId: verified[0].id };
+    } else {
+      // Remove a set-up that was started but never finished, then start a fresh one
+      for (const f of (data.all || []).filter((x) => x.factor_type === "totp" && x.status !== "verified")) {
+        await sb.auth.mfa.unenroll({ factorId: f.id });
+      }
+      const stamp = new Date().toISOString().slice(0, 16).replace("T", " ");
+      const { data: en, error: e2 } = await sb.auth.mfa.enroll({ factorType: "totp", friendlyName: `SK admin ${stamp}` });
+      if (e2) throw e2;
+      mfa = { factorId: en.id, enrolling: true };
+      $("[data-mfa-qr]", form).src = en.totp.qr_code;
+      $("[data-mfa-secret]", form).textContent = en.totp.secret;
+    }
+    form.dataset.mode = "mfa";
+    [form.email, form.password].forEach((f) => (f.closest(".a-field").hidden = true));
+    $("[data-mfa]", form).hidden = false;
+    $("[data-mfa-setup]", form).hidden = !mfa.enrolling;
+    $(".admin-login__intro h1", form).textContent = mfa.enrolling ? "Set up two-step sign-in" : "Enter your sign-in code";
+    $(".admin-login__intro p", form).textContent = mfa.enrolling
+      ? "Admin accounts need a code from an authenticator app as well as the password. This is a one-time set-up."
+      : "Open your authenticator app and enter the 6-digit code for SK Group admin.";
+    $('[type="submit"]', form).textContent = mfa.enrolling ? "Turn on and sign in" : "Verify";
+    form.code.value = "";
+    form.code.focus();
+  }
 
   A.hooks.login = async (form) => {
     const btn = $('[type="submit"]', form);
+    if (lockedMs()) return showLock(form);
     btn.disabled = true;
     const label = btn.textContent;
-    btn.textContent = form.dataset.mode === "reset" ? "Saving…" : "Signing in…";
+    btn.textContent = inCodeStep(form) ? "Checking…" : form.dataset.mode === "reset" ? "Saving…" : "Signing in…";
+    const done = (msg) => { if (msg !== undefined) loginError(msg); btn.disabled = false; btn.textContent = label; };
     try {
       await ready;
+      if (inCodeStep(form)) {
+        const code = form.code.value.replace(/\s/g, "");
+        if (!/^\d{6}$/.test(code)) { form.code.focus(); return done("Enter the 6-digit code from your app."); }
+        const { error } = await sb.auth.mfa.challengeAndVerify({ factorId: mfa.factorId, code });
+        if (error) throw error;
+        clearFailures();
+        if (mfa.then) return await mfa.then();
+        return goNext();
+      }
       if (form.dataset.mode === "reset") {
-        const { error } = await sb.auth.updateUser({ password: form.password.value });
+        const password = form.password.value;
+        const { error } = await sb.auth.updateUser({ password });
+        if (error && error.code === "insufficient_aal") {
+          // Accounts with two-step sign-in confirm a code before the password changes
+          await startCodeStep(form);
+          mfa.then = async () => {
+            const { error: e2 } = await sb.auth.updateUser({ password });
+            if (e2) throw e2;
+            location.href = "index.html";
+          };
+          return done();
+        }
         if (error) throw error;
         location.href = "index.html";
         return;
       }
       const { error } = await sb.auth.signInWithPassword({ email: form.email.value.trim(), password: form.password.value });
       if (error) throw error;
-      const { data: ok } = await sb.rpc("is_admin");
-      if (!ok) {
+      if (!(await onAdminList())) {
         await sb.auth.signOut();
-        loginError("This account can't use the admin.");
-        btn.disabled = false;
-        btn.textContent = label;
-        return;
+        return done("This account can't use the admin.");
       }
-      const next = params.get("next");
-      location.href = next && /^[a-z0-9-]+\.html(\?[^<>"]*)?$/.test(next) ? next : "index.html";
-    } catch (err) {
-      loginError(loginMessage(err));
+      await startCodeStep(form);
       btn.disabled = false;
-      btn.textContent = label;
+      btn.textContent = $('[type="submit"]', form).textContent;
+    } catch (err) {
+      if (err && COUNTS_AS_FAILED.includes(err.code)) {
+        const left = noteFailure();
+        if (lockedMs()) return done(), showLock(form);
+        return done(`${loginMessage(err)} ${left} ${left === 1 ? "try" : "tries"} left before a ${LOCK.minutes}-minute wait.`);
+      }
+      done(loginMessage(err));
     }
   };
 
@@ -116,8 +220,13 @@
     if (!form) return;
     $(".admin-login__note")?.remove();
     if (params.get("denied")) loginError("That account is not on the admin list.");
+    if (lockedMs()) showLock(form);
+    $("[data-mfa-cancel]", form)?.addEventListener("click", async (e) => {
+      e.preventDefault();
+      await sb.auth.signOut();
+      location.replace("login.html");
+    });
     await ready;
-    // Already signed in → straight to the dashboard
     const { data: { session } } = await sb.auth.getSession();
     // Password reset: the emailed link signs the user in and lands here
     sb.auth.onAuthStateChange((event) => {
@@ -130,9 +239,11 @@
       form.password.minLength = 8;
       $('[type="submit"]', form).textContent = "Save password";
     });
-    if (session && !location.hash.includes("type=recovery")) {
-      const { data: ok } = await sb.rpc("is_admin");
-      if (ok) location.replace("index.html");
+    // Already signed in: straight on, or to the code step if only the password was entered
+    if (session && !location.hash.includes("type=recovery") && (await onAdminList())) {
+      const { data: aal } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+      if (aal && aal.currentLevel === "aal2") return location.replace("index.html");
+      try { await startCodeStep(form); } catch (err) { loginError(loginMessage(err)); }
     }
     // "Forgot password?" sends a reset email instead of opening the mail app
     const forgot = $('a[href^="mailto:"]', form);
@@ -149,7 +260,11 @@
   async function guard() {
     await ready;
     const { data: { session } } = await sb.auth.getSession();
-    if (!session) { location.replace(`login.html?next=${encodeURIComponent(page + location.search)}`); return false; }
+    const back = `login.html?next=${encodeURIComponent(page + location.search)}`;
+    if (!session) { location.replace(back); return false; }
+    // Password only, no code yet: back to the code step
+    const { data: aal } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (!aal || aal.currentLevel !== "aal2") { location.replace(back); return false; }
     const { data: ok, error } = await sb.rpc("is_admin");
     if (error || !ok) { await sb.auth.signOut(); location.replace("login.html?denied=1"); return false; }
     const email = session.user.email || "";

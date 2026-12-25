@@ -75,7 +75,7 @@
      Skipped in the admin, for signed-in admins, on local copies and for bots. */
   function trackView() {
     try {
-      if (!enabled || /\/admin\//.test(location.pathname) || location.protocol === "file:") return;
+      if (!enabled || window.SK_ADMIN_PAGE || /\/admin\//.test(location.pathname) || location.protocol === "file:") return;
       if (/^(localhost|127\.|\[::1\])/.test(location.hostname) || navigator.webdriver) return;
       if (localStorage.getItem("sk-admin-auth")) return;
       const id = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));

@@ -1,0 +1,82 @@
+# Publishes the website to GitHub Pages on every push to main.
+#
+# The admin's address comes from the repository secret ADMIN_PATH
+# (Settings → Secrets and variables → Actions → New repository secret).
+#   ADMIN_PATH = desk-7q2m9x   →   admin at https://www.skgrouplimited.com/desk-7q2m9x/login.html
+# With no ADMIN_PATH the admin stays at /admin/. When it is set, the published site has no /admin/
+# folder, no "Admin login" link in the footer and no admin line in robots.txt, so the address
+# isn't printed anywhere on the site. It is a secret, not a variable, so GitHub hides it in the logs.
+#
+# Pages must be set to deploy from GitHub Actions (Settings → Pages → Source), see docs/ADMIN-SECURITY.md.
+name: Publish website
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Copy the site files
+        # The same files _config.yml kept off the site when GitHub built it
+        run: |
+          rsync -a ./ _site/ \
+            --exclude='.*' --exclude='_*' --exclude='node_modules' \
+            --exclude='/README.md' --exclude='/docs' --exclude='/supabase' \
+            --exclude='/tools' --exclude='/css' --exclude='/js'
+
+      - name: Move the admin to ADMIN_PATH
+        env:
+          ADMIN_PATH: ${{ secrets.ADMIN_PATH }}
+        run: |
+          if [ -z "$ADMIN_PATH" ]; then
+            echo "No ADMIN_PATH secret: the admin stays at /admin/."
+            exit 0
+          fi
+          # One folder name: letters, digits, - and _, 12 to 64 characters, not a page the site already has
+          if ! printf '%s' "$ADMIN_PATH" | grep -Eq '^[A-Za-z0-9_-]{12,64}$'; then
+            echo "::error::ADMIN_PATH must be 12 to 64 letters, digits, - or _, with no slashes."
+            exit 1
+          fi
+          if [ -e "_site/$ADMIN_PATH" ] || [ -e "_site/$ADMIN_PATH.html" ]; then
+            echo "::error::ADMIN_PATH clashes with a file the site already has."
+            exit 1
+          fi
+          mv _site/admin "_site/$ADMIN_PATH"
+          # Nothing on the public site may point to the new address
+          find _site -name '*.html' -not -path "_site/$ADMIN_PATH/*" -print0 \
+            | xargs -0 sed -i '/>Admin login<\/a><\/li>/d'
+          sed -i '/^Disallow: \/admin\/$/d' _site/robots.txt
+          if grep -rqs --exclude-dir="$ADMIN_PATH" 'admin/login' _site; then
+            echo "::error::A public page still links to admin/login."
+            exit 1
+          fi
+          echo "Admin moved to the ADMIN_PATH folder."
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+          retention-days: 1
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

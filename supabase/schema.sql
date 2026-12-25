@@ -13,7 +13,20 @@ create table if not exists public.admins (
   email text primary key check (email = lower(email))
 );
 
+-- An admin is on the list AND has finished two-step sign-in (password + authenticator code).
+-- A stolen password alone gives a session at level "aal1", which reaches no admin data.
+-- Keep in step with mfa.sql.
 create or replace function public.is_admin()
+returns boolean
+language sql stable security definer set search_path = public
+as $$
+  select coalesce(auth.jwt() ->> 'aal', '') = 'aal2'
+     and exists (select 1 from public.admins where email = lower(coalesce(auth.jwt() ->> 'email', '')));
+$$;
+
+-- Only for the sign-in page, between the password and the code: "is my own email on the list?"
+-- Reveals nothing about anyone else and opens no data.
+create or replace function public.is_admin_email()
 returns boolean
 language sql stable security definer set search_path = public
 as $$
@@ -190,3 +203,4 @@ grant select on public.categories, public.products, public.settings to anon, aut
 grant select, insert, update, delete on all tables in schema public to authenticated;
 grant usage, select on all sequences in schema public to anon, authenticated;
 grant execute on function public.is_admin() to anon, authenticated;
+grant execute on function public.is_admin_email() to anon, authenticated;
