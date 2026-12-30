@@ -36,7 +36,7 @@
 .packs { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--grid-gap-sm); }
 
 /* ---------- Web/Section/About ---------- */
-.about .media-card { min-height: 654px; background-image: url("../../img/photos/about.jpg"); }
+.about .media-card { min-height: 654px; background-image: url("../../img/photos/about02.jpg"); }
 .about .media-card__text p { color: var(--brand-dark-text-muted); }
 
 /* ---------- Web/Section/FAQ ---------- */

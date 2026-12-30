@@ -129,7 +129,7 @@
 .hero--quality   { --hero-image: url("../img/photos/quality.jpg"); }
 .hero--logistics { --hero-image: url("../img/photos/products-hero.jpg"); }
 .hero--markets   { --hero-image: url("../img/photos/process.jpg"); }
-.hero--about     { --hero-image: url("../img/photos/about.jpg"); min-height: 775px; }
+.hero--about     { --hero-image: url("../img/photos/about02.jpg"); min-height: 775px; }
 .hero--short .hero__title, .hero--about .hero__title { max-width: 1100px; }
 .hero--about .hero__title { max-width: 1000px; }
 .hero--about .hero__lead { max-width: 600px; }
